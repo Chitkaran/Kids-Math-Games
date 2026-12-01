@@ -6,7 +6,7 @@ import type { MathQuestion } from '../utils/mathQuestions';
 export interface PlayerFeedback {
   type: 'correct' | 'wrong';
   message: string;
-  selectedValue: number;
+  selectedValue: number | string;
 }
 
 interface PlayerPanelProps {
@@ -22,7 +22,7 @@ interface PlayerPanelProps {
   shortcutKeys: string[];
   isBot?: boolean;
   botProgress?: number; // 0 to 100
-  onAnswer: (choice: number) => void;
+  onAnswer: (choice: number | string) => void;
 }
 
 const COLORFUL_OPTION_TILES = [
@@ -107,11 +107,23 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
           className={`relative rounded-xl lg:rounded-3xl border-2 ${questionCardGradient} text-white px-2 py-2.5 md:py-5 lg:px-4 lg:py-8 xl:py-10 compact-landscape:py-2 text-center shrink-0`}
         >
           <p className="hidden lg:block text-sm font-bold text-white/90 mb-1.5">
-            {isBot ? 'Bot is solving' : 'Solve to go!'}
+            {isBot ? 'Bot is solving' : question.promptLabel ?? 'Solve to go!'}
           </p>
-          <div className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl compact-landscape:text-lg font-extrabold tracking-tight text-white tabular-nums whitespace-nowrap drop-shadow-xs">
-            {question.a} {question.operator} {question.b} = ?
-          </div>
+          {question.displayText ? (
+            <div
+              className={`font-display font-extrabold tracking-tight text-white tabular-nums drop-shadow-xs leading-tight break-words ${
+                question.displayText.length > 14
+                  ? 'text-xs sm:text-sm md:text-lg lg:text-2xl xl:text-3xl compact-landscape:text-xs'
+                  : 'text-base sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl compact-landscape:text-sm'
+              }`}
+            >
+              {question.displayText}
+            </div>
+          ) : (
+            <div className="font-display text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl compact-landscape:text-lg font-extrabold tracking-tight text-white tabular-nums whitespace-nowrap drop-shadow-xs">
+              {question.a} {question.operator} {question.b} = ?
+            </div>
+          )}
 
           {/* Inline compact feedback on short/mobile screens */}
           {feedback && (

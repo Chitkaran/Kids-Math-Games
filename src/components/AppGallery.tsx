@@ -7,6 +7,7 @@ import {
   type GameMeta,
   type TwoPlayerGameId,
 } from './GameCatalog';
+import { OnlinePlayersBanner } from './OnlinePlayersBanner';
 
 export type { GalleryGameId, TwoPlayerGameId };
 
@@ -28,6 +29,9 @@ const TWO_PLAYER_IDS: TwoPlayerGameId[] = [
   'boat_race',
   'dino_dash',
   'car_rally',
+  'pattern_match',
+  'step_count',
+  'times_table',
 ];
 
 const SOLO_IDS: Exclude<GalleryGameId, TwoPlayerGameId>[] = [
@@ -92,9 +96,11 @@ export const AppGallery: React.FC<AppGalleryProps> = ({
   );
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-[linear-gradient(135deg,#dbeafe_0%,#fef9c3_45%,#dcfce7_100%)] px-4 py-5 sm:px-8 sm:py-8 lg:px-10 compact-landscape:py-3">
-      <div className="w-full max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl mx-auto flex flex-col gap-6 sm:gap-8 lg:gap-10 compact-landscape:gap-4 pb-8">
-        <header className="relative text-center">
+    <div className="h-full w-full overflow-y-auto bg-[linear-gradient(135deg,#dbeafe_0%,#fef9c3_45%,#dcfce7_100%)]">
+      <OnlinePlayersBanner />
+      <div className="px-4 py-5 sm:px-8 sm:py-8 lg:px-10 compact-landscape:py-3">
+        <div className="w-full max-w-4xl md:max-w-5xl lg:max-w-6xl xl:max-w-7xl mx-auto flex flex-col gap-6 sm:gap-8 lg:gap-10 compact-landscape:gap-4 pb-8">
+          <header className="relative text-center">
           <div className="absolute right-0 top-0 flex items-center gap-1.5">
             <button
               type="button"
@@ -163,6 +169,7 @@ export const AppGallery: React.FC<AppGalleryProps> = ({
           </div>
           {renderGrid(soloApps)}
         </section>
+        </div>
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ import { TitleMenuOverlay, VictoryOverlay } from './components/GameOverlays';
 import { type CheerPopup } from './components/CelebrationBurst';
 import { CountdownSplash } from './components/CountdownSplash';
 import {
-  generateMathQuestion,
+  generateQuestionForGame,
   type BotSpeed,
   type DifficultyLevel,
   type GameMode,
@@ -56,7 +56,10 @@ function isTwoPlayerGame(id: 'gallery' | GalleryGameId): id is TwoPlayerGameId {
     id === 'balloon_race' ||
     id === 'boat_race' ||
     id === 'dino_dash' ||
-    id === 'car_rally'
+    id === 'car_rally' ||
+    id === 'pattern_match' ||
+    id === 'step_count' ||
+    id === 'times_table'
   );
 }
 
@@ -107,10 +110,10 @@ export default function App() {
   const [cheerPopup, setCheerPopup] = useState<CheerPopup | null>(null);
 
   const [p1Question, setP1Question] = useState<MathQuestion>(() =>
-    generateMathQuestion('starter', ['+', '-'])
+    generateQuestionForGame('tug_of_war', 'starter', ['+', '-'])
   );
   const [p2Question, setP2Question] = useState<MathQuestion>(() =>
-    generateMathQuestion('starter', ['+', '-'])
+    generateQuestionForGame('tug_of_war', 'starter', ['+', '-'])
   );
 
   const [p1Solved, setP1Solved] = useState(0);
@@ -242,6 +245,7 @@ export default function App() {
   );
 
   const startNewRound = useCallback(() => {
+    if (!isTwoPlayerGame(activeApp)) return;
     if (isMobilePortraitViewport()) {
       void tryLockLandscapeOrientation();
     }
@@ -252,8 +256,8 @@ export default function App() {
     setWinner(null);
     setLastPull(null);
     setCheerPopup(null);
-    setP1Question(generateMathQuestion(difficulty, enabledOperators));
-    setP2Question(generateMathQuestion(difficulty, enabledOperators));
+    setP1Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
+    setP2Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
     setP1Solved(0);
     setP2Solved(0);
     setP1Streak(0);
@@ -264,7 +268,7 @@ export default function App() {
     setP2LockedWrong(false);
     setBotProgress(0);
     setGameState('COUNTDOWN');
-  }, [clearAllTimers, difficulty, enabledOperators]);
+  }, [activeApp, clearAllTimers, difficulty, enabledOperators]);
 
   const triggerPullEffect = useCallback(
     (side: 'p1' | 'p2', nextStreak: number) => {
@@ -302,7 +306,7 @@ export default function App() {
   );
 
   const handleAnswer = useCallback(
-    (side: 'p1' | 'p2', choice: number) => {
+    (side: 'p1' | 'p2', choice: number | string) => {
       if (gameState !== 'PLAYING' || winner !== null) return;
       if (!isTwoPlayerGame(activeApp)) return;
 
@@ -334,6 +338,10 @@ export default function App() {
             ? 'Dino dash!'
             : activeApp === 'car_rally'
             ? 'Turbo boost!'
+            : activeApp === 'pattern_match'
+            ? 'Pattern match!'
+            : activeApp === 'times_table'
+            ? 'Wave splash!'
             : 'Great hop!';
 
         if (isP1) {
@@ -396,10 +404,10 @@ export default function App() {
         }
         timerRef.current = window.setTimeout(() => {
           if (isP1) {
-            setP1Question(generateMathQuestion(difficulty, enabledOperators));
+            setP1Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
             setP1Feedback(null);
           } else {
-            setP2Question(generateMathQuestion(difficulty, enabledOperators));
+            setP2Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
             setP2Feedback(null);
             setBotProgress(0);
           }
@@ -550,10 +558,12 @@ export default function App() {
         setP2RaceProgress(0);
         setWinner(null);
         setCheerPopup(null);
+        setP1Question(generateQuestionForGame(gameId, difficulty, enabledOperators));
+        setP2Question(generateQuestionForGame(gameId, difficulty, enabledOperators));
         setGameState('TITLE_MENU');
       }
     },
-    [clearAllTimers, muted]
+    [clearAllTimers, difficulty, enabledOperators, muted]
   );
 
   const handleBackToGallery = useCallback(() => {
@@ -564,7 +574,13 @@ export default function App() {
   }, [clearAllTimers, muted]);
 
   const wrapLandscape = (content: React.ReactNode) => (
-    <div className={isMobilePortrait ? 'forced-landscape' : 'w-full h-full'}>
+    <div
+      className={
+        isMobilePortrait
+          ? 'forced-landscape'
+          : 'w-full h-full overflow-hidden'
+      }
+    >
       {content}
     </div>
   );

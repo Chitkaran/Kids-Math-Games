@@ -127,6 +127,27 @@ const GAME_SETUP_INFO: Record<
     stepUnit: 'Boosts',
     victorySub: 'Crossed the speedway checkered flag first!',
   },
+  pattern_match: {
+    title: 'Pattern Match',
+    subtitle: 'Spot what comes next in shape and number patterns to chug your train ahead!',
+    stepLabel: 'Moves to Win',
+    stepUnit: 'Moves',
+    victorySub: 'Rolled into Star Station first with super pattern skills!',
+  },
+  step_count: {
+    title: 'Step Counting',
+    subtitle: 'Follow the skip-counting sequence to hop your bunny to the finish first!',
+    stepLabel: 'Hops to Win',
+    stepUnit: 'Hops',
+    victorySub: 'Hopped across the stepping stones to victory first!',
+  },
+  times_table: {
+    title: 'Times Table Challenge',
+    subtitle: 'Answer multiplication challenges faster to ride your jet ski to the trophy!',
+    stepLabel: 'Waves to Win',
+    stepUnit: 'Waves',
+    victorySub: 'Rode the waves to the Trophy Buoy first!',
+  },
 };
 
 const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
@@ -299,6 +320,68 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
               <circle cx={-12} cy={9} r={5} fill="#0f172a" stroke="#e2e8f0" strokeWidth={1.4} />
               <circle cx={12} cy={9} r={5} fill="#0f172a" stroke="#e2e8f0" strokeWidth={1.4} />
             </g>
+          </motion.g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (gameId === 'pattern_match') {
+    return (
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-purple-100 border-2 border-purple-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+        <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Pattern Match illustration">
+          <rect x={0} y={62} width={180} height={38} fill="#4ade80" />
+          <circle cx={38} cy={26} r={9} fill="#ef4444" />
+          <polygon points="72,17 82,35 62,35" fill="#2563eb" />
+          <circle cx={106} cy={26} r={9} fill="#ef4444" />
+          <text x={142} y={33} textAnchor="middle" fill="#7e22ce" fontSize="22" fontWeight="900" fontFamily="Outfit, sans-serif">?</text>
+          <motion.g animate={{ x: [-4, 6, -4] }} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}>
+            <rect x={32} y={54} width={42} height={20} rx={6} fill="#2563eb" stroke="#0f172a" strokeWidth={1.5} />
+            <circle cx={42} cy={77} r={5} fill="#0f172a" />
+            <circle cx={64} cy={77} r={5} fill="#0f172a" />
+            <rect x={102} y={54} width={42} height={20} rx={6} fill="#ea580c" stroke="#0f172a" strokeWidth={1.5} />
+            <circle cx={112} cy={77} r={5} fill="#0f172a" />
+            <circle cx={134} cy={77} r={5} fill="#0f172a" />
+          </motion.g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (gameId === 'step_count') {
+    return (
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-sky-200 border-2 border-lime-500 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+        <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Step Counting illustration">
+          <rect x={0} y={62} width={180} height={38} fill="#22c55e" />
+          <ellipse cx={45} cy={80} rx={18} ry={8} fill="#fef08a" stroke="#ca8a04" strokeWidth={1.8} />
+          <ellipse cx={90} cy={80} rx={18} ry={8} fill="#fef08a" stroke="#ca8a04" strokeWidth={1.8} />
+          <ellipse cx={135} cy={80} rx={18} ry={8} fill="#fef08a" stroke="#ca8a04" strokeWidth={1.8} />
+          <motion.g animate={{ y: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 1, ease: 'easeInOut' }} transform="translate(56, 52)">
+            <ellipse cx={-4} cy={-14} rx={3.5} ry={9} fill="#3b82f6" stroke="#0f172a" strokeWidth={1.4} />
+            <ellipse cx={4} cy={-14} rx={3.5} ry={9} fill="#3b82f6" stroke="#0f172a" strokeWidth={1.4} />
+            <circle cx={0} cy={0} r={10} fill="#2563eb" stroke="#0f172a" strokeWidth={1.5} />
+          </motion.g>
+          <motion.g animate={{ y: [-9, 0, -9] }} transition={{ repeat: Infinity, duration: 1, ease: 'easeInOut' }} transform="translate(124, 52)">
+            <ellipse cx={-4} cy={-14} rx={3.5} ry={9} fill="#f97316" stroke="#0f172a" strokeWidth={1.4} />
+            <ellipse cx={4} cy={-14} rx={3.5} ry={9} fill="#f97316" stroke="#0f172a" strokeWidth={1.4} />
+            <circle cx={0} cy={0} r={10} fill="#ea580c" stroke="#0f172a" strokeWidth={1.5} />
+          </motion.g>
+        </svg>
+      </div>
+    );
+  }
+
+  if (gameId === 'times_table') {
+    return (
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-sky-500 border-2 border-amber-300 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+        <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Times Table Challenge illustration">
+          <rect x={0} y={56} width={180} height={44} fill="#0284c7" />
+          <text x={90} y={32} textAnchor="middle" fill="#fef08a" fontSize="22" fontWeight="900" fontFamily="Outfit, sans-serif">
+            6 × 7 = ?
+          </text>
+          <motion.g animate={{ x: [-4, 5, -4] }} transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}>
+            <path d="M 32 68 L 70 68 L 78 58 L 42 58 Z" fill="#2563eb" stroke="#ffffff" strokeWidth={1.5} />
+            <path d="M 102 82 L 140 82 L 148 72 L 112 72 Z" fill="#ea580c" stroke="#ffffff" strokeWidth={1.5} />
           </motion.g>
         </svg>
       </div>
@@ -574,46 +657,65 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
               )}
             </div>
 
-            {/* Mathematical Operations Card */}
-            <div className="rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 p-3.5 sm:p-4 compact-landscape:p-2.5 flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
+            {/* Mathematical Operations / Puzzle Focus Card */}
+            {gameId === 'pattern_match' || gameId === 'step_count' || gameId === 'times_table' ? (
+              <div className="rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 p-3.5 sm:p-4 compact-landscape:p-2.5 flex flex-col gap-1.5">
                 <span className="font-display text-sm sm:text-base font-extrabold text-fuchsia-950">
-                  2. Pick Math Operations
+                  {gameId === 'pattern_match'
+                    ? '2. Pattern Mix'
+                    : gameId === 'step_count'
+                    ? '2. Skip-Count Mode'
+                    : '2. Multiplication Mode'}
                 </span>
-                <span className="text-[11px] font-bold text-fuchsia-700">
-                  Tap 1 or more
-                </span>
+                <p className="text-xs sm:text-sm font-semibold text-fuchsia-800 leading-snug">
+                  {gameId === 'pattern_match'
+                    ? 'Includes colorful shapes, emojis, and number sequences!'
+                    : gameId === 'step_count'
+                    ? 'Practice counting up and down in equal number steps!'
+                    : 'Focused 1× to 12× times table multiplication battles!'}
+                </p>
               </div>
-              <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
-                {OPERATION_CHOICES.map(({ op, label, activeClass }) => {
-                  const active = enabledOperators.includes(op);
-                  return (
-                    <motion.button
-                      key={op}
-                      type="button"
-                      aria-pressed={active}
-                      whileTap={{ scale: 0.94 }}
-                      onClick={() => onToggleOperator(op)}
-                      className={`relative flex flex-col items-center justify-center py-2.5 sm:py-3 compact-landscape:py-1.5 px-1.5 rounded-xl border-2 border-b-[5px] transition-all cursor-pointer whitespace-nowrap ${
-                        active
-                          ? activeClass
-                          : 'bg-white border-slate-200 border-b-slate-300 text-slate-500 hover:border-slate-300 hover:text-slate-800'
-                      }`}
-                    >
-                      {active && (
-                        <Check className="w-3.5 h-3.5 text-white absolute top-1.5 right-1.5 stroke-[3]" />
-                      )}
-                      <span className="font-display text-2xl sm:text-3xl compact-landscape:text-xl font-extrabold leading-none">
-                        {op}
-                      </span>
-                      <span className="mt-1 text-[11px] font-bold">
-                        {label}
-                      </span>
-                    </motion.button>
-                  );
-                })}
+            ) : (
+              <div className="rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 p-3.5 sm:p-4 compact-landscape:p-2.5 flex flex-col gap-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-display text-sm sm:text-base font-extrabold text-fuchsia-950">
+                    2. Pick Math Operations
+                  </span>
+                  <span className="text-[11px] font-bold text-fuchsia-700">
+                    Tap 1 or more
+                  </span>
+                </div>
+                <div className="grid grid-cols-4 gap-2 sm:gap-2.5">
+                  {OPERATION_CHOICES.map(({ op, label, activeClass }) => {
+                    const active = enabledOperators.includes(op);
+                    return (
+                      <motion.button
+                        key={op}
+                        type="button"
+                        aria-pressed={active}
+                        whileTap={{ scale: 0.94 }}
+                        onClick={() => onToggleOperator(op)}
+                        className={`relative flex flex-col items-center justify-center py-2.5 sm:py-3 compact-landscape:py-1.5 px-1.5 rounded-xl border-2 border-b-[5px] transition-all cursor-pointer whitespace-nowrap ${
+                          active
+                            ? activeClass
+                            : 'bg-white border-slate-200 border-b-slate-300 text-slate-500 hover:border-slate-300 hover:text-slate-800'
+                        }`}
+                      >
+                        {active && (
+                          <Check className="w-3.5 h-3.5 text-white absolute top-1.5 right-1.5 stroke-[3]" />
+                        )}
+                        <span className="font-display text-2xl sm:text-3xl compact-landscape:text-xl font-extrabold leading-none">
+                          {op}
+                        </span>
+                        <span className="mt-1 text-[11px] font-bold">
+                          {label}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* RIGHT COLUMN: Level + Cute Goal Slider */}
@@ -629,19 +731,40 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
                     {
                       id: 'starter',
                       label: 'Easy',
-                      range: '1–10',
+                      range:
+                        gameId === 'times_table'
+                          ? '1×–5×'
+                          : gameId === 'step_count'
+                          ? '2s, 5s, 10s'
+                          : gameId === 'pattern_match'
+                          ? 'Simple AB'
+                          : '1–10',
                       active: 'bg-emerald-500 border-emerald-600 border-b-emerald-700 text-white shadow-md shadow-emerald-500/20',
                     },
                     {
                       id: 'explorer',
                       label: 'Medium',
-                      range: '1–20',
+                      range:
+                        gameId === 'times_table'
+                          ? '2×–10×'
+                          : gameId === 'step_count'
+                          ? '3s–10s'
+                          : gameId === 'pattern_match'
+                          ? 'ABC & #'
+                          : '1–20',
                       active: 'bg-amber-500 border-amber-600 border-b-amber-700 text-white shadow-md shadow-amber-500/20',
                     },
                     {
                       id: 'champion',
                       label: 'Hard',
-                      range: '1–50',
+                      range:
+                        gameId === 'times_table'
+                          ? '4×–12×'
+                          : gameId === 'step_count'
+                          ? '6s–12s'
+                          : gameId === 'pattern_match'
+                          ? 'Pro Mix'
+                          : '1–50',
                       active: 'bg-rose-500 border-rose-600 border-b-rose-700 text-white shadow-md shadow-rose-500/20',
                     },
                   ] as const

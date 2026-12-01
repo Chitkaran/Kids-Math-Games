@@ -8,7 +8,10 @@ export type TwoPlayerGameId =
   | 'balloon_race'
   | 'boat_race'
   | 'dino_dash'
-  | 'car_rally';
+  | 'car_rally'
+  | 'pattern_match'
+  | 'step_count'
+  | 'times_table';
 
 export type GalleryGameId =
   | TwoPlayerGameId
@@ -416,6 +419,72 @@ export const ClockTimeAppIcon: React.FC = () => (
   </svg>
 );
 
+export const PatternMatchAppIcon: React.FC = () => (
+  <svg viewBox="0 0 120 120" className="w-full h-full" role="img" aria-label="Pattern Match 2-player game icon">
+    <rect x={0} y={0} width={120} height={120} fill="#f3e8ff" />
+    <rect x={10} y={14} width={100} height={42} rx={12} fill="#ffffff" stroke="#a855f7" strokeWidth={2.5} />
+    <circle cx={27} cy={35} r={9} fill="#ef4444" />
+    <polygon points="50,25 60,45 40,45" fill="#2563eb" />
+    <circle cx={73} cy={35} r={9} fill="#ef4444" />
+    <text x={96} y={43} textAnchor="middle" fill="#9333ea" fontSize="22" fontWeight="900" fontFamily="Outfit, sans-serif">
+      ?
+    </text>
+    {/* Mini Blue & Orange Trains */}
+    <rect x={14} y={70} width={38} height={22} rx={6} fill="#2563eb" stroke="#0f172a" strokeWidth={1.6} />
+    <rect x={28} y={62} width={16} height={10} rx={3} fill="#60a5fa" stroke="#0f172a" strokeWidth={1.4} />
+    <circle cx={23} cy={95} r={5} fill="#0f172a" />
+    <circle cx={43} cy={95} r={5} fill="#0f172a" />
+
+    <rect x={68} y={70} width={38} height={22} rx={6} fill="#ea580c" stroke="#0f172a" strokeWidth={1.6} />
+    <rect x={82} y={62} width={16} height={10} rx={3} fill="#fdba74" stroke="#0f172a" strokeWidth={1.4} />
+    <circle cx={77} cy={95} r={5} fill="#0f172a" />
+    <circle cx={97} cy={95} r={5} fill="#0f172a" />
+  </svg>
+);
+
+export const StepCountAppIcon: React.FC = () => (
+  <svg viewBox="0 0 120 120" className="w-full h-full" role="img" aria-label="Step Counting 2-player game icon">
+    <rect x={0} y={0} width={120} height={68} fill="#bae6fd" />
+    <rect x={0} y={68} width={120} height={52} fill="#22c55e" />
+    {/* Numbered stepping stones */}
+    <ellipse cx={24} cy={94} rx={14} ry={8} fill="#fde047" stroke="#ca8a04" strokeWidth={2} />
+    <ellipse cx={60} cy={88} rx={14} ry={8} fill="#fde047" stroke="#ca8a04" strokeWidth={2} />
+    <ellipse cx={96} cy={94} rx={14} ry={8} fill="#fef08a" stroke="#ca8a04" strokeWidth={2} />
+    <text x={24} y={98} textAnchor="middle" fill="#854d0e" fontSize="11" fontWeight="900" fontFamily="Outfit, sans-serif">5</text>
+    <text x={60} y={92} textAnchor="middle" fill="#854d0e" fontSize="11" fontWeight="900" fontFamily="Outfit, sans-serif">10</text>
+    <text x={96} y={98} textAnchor="middle" fill="#854d0e" fontSize="11" fontWeight="900" fontFamily="Outfit, sans-serif">15</text>
+    {/* Blue & Orange Hopping Bunnies */}
+    <g transform="translate(36, 56)">
+      <ellipse cx={-4} cy={-16} rx={3.5} ry={9} fill="#2563eb" stroke="#0f172a" strokeWidth={1.4} />
+      <ellipse cx={4} cy={-16} rx={3.5} ry={9} fill="#2563eb" stroke="#0f172a" strokeWidth={1.4} />
+      <circle cx={0} cy={-3} r={10} fill="#3b82f6" stroke="#0f172a" strokeWidth={1.6} />
+      <circle cx={4} cy={-4} r={1.8} fill="#0f172a" />
+    </g>
+    <g transform="translate(82, 56)">
+      <ellipse cx={-4} cy={-16} rx={3.5} ry={9} fill="#ea580c" stroke="#0f172a" strokeWidth={1.4} />
+      <ellipse cx={4} cy={-16} rx={3.5} ry={9} fill="#ea580c" stroke="#0f172a" strokeWidth={1.4} />
+      <circle cx={0} cy={-3} r={10} fill="#f97316" stroke="#0f172a" strokeWidth={1.6} />
+      <circle cx={4} cy={-4} r={1.8} fill="#0f172a" />
+    </g>
+  </svg>
+);
+
+export const TimesTableAppIcon: React.FC = () => (
+  <svg viewBox="0 0 120 120" className="w-full h-full" role="img" aria-label="Times Table Challenge 2-player game icon">
+    <rect x={0} y={0} width={120} height={64} fill="#38bdf8" />
+    <rect x={0} y={64} width={120} height={56} fill="#0284c7" />
+    <rect x={14} y={12} width={92} height={36} rx={10} fill="#0f172a" stroke="#facc15" strokeWidth={2.5} />
+    <text x={60} y={37} textAnchor="middle" fill="#fde047" fontSize="20" fontWeight="900" fontFamily="Outfit, sans-serif">
+      6 × 7 = ?
+    </text>
+    {/* Blue & Orange Jet Skis */}
+    <path d="M 16 82 L 46 82 L 54 74 L 22 74 Z" fill="#2563eb" stroke="#ffffff" strokeWidth={1.5} />
+    <circle cx={34} cy={68} r={6} fill="#93c5fd" stroke="#0f172a" strokeWidth={1.4} />
+    <path d="M 64 98 L 94 98 L 102 90 L 70 90 Z" fill="#ea580c" stroke="#ffffff" strokeWidth={1.5} />
+    <circle cx={82} cy={84} r={6} fill="#fed7aa" stroke="#0f172a" strokeWidth={1.4} />
+  </svg>
+);
+
 export interface GameMeta {
   id: GalleryGameId;
   title: string;
@@ -498,6 +567,33 @@ export const GAME_CATALOG: Record<GalleryGameId, GameMeta> = {
     borderClass: 'border-rose-300 hover:border-rose-500',
     accentGradient: 'from-rose-500 to-orange-500',
     icon: <CarRallyAppIcon />,
+  },
+  pattern_match: {
+    id: 'pattern_match',
+    title: 'Pattern Match',
+    subtitle: 'Complete patterns to race',
+    howToPlay: 'Spot the missing shape or number in the pattern to chug your train ahead!',
+    borderClass: 'border-purple-300 hover:border-purple-500',
+    accentGradient: 'from-purple-600 to-fuchsia-500',
+    icon: <PatternMatchAppIcon />,
+  },
+  step_count: {
+    id: 'step_count',
+    title: 'Step Counting',
+    subtitle: 'Skip-count bunny race',
+    howToPlay: 'Find the missing skip-count number to hop your bunny to the trophy first!',
+    borderClass: 'border-lime-300 hover:border-lime-500',
+    accentGradient: 'from-emerald-500 to-lime-500',
+    icon: <StepCountAppIcon />,
+  },
+  times_table: {
+    id: 'times_table',
+    title: 'Times Table Challenge',
+    subtitle: 'Multiply fast on waves',
+    howToPlay: 'Solve times table challenges faster to ride your jet ski to the trophy first!',
+    borderClass: 'border-amber-300 hover:border-amber-500',
+    accentGradient: 'from-sky-500 to-amber-500',
+    icon: <TimesTableAppIcon />,
   },
   missing_number: {
     id: 'missing_number',

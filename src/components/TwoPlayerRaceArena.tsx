@@ -22,7 +22,10 @@ export type TwoPlayerRaceGameId =
   | 'balloon_race'
   | 'boat_race'
   | 'dino_dash'
-  | 'car_rally';
+  | 'car_rally'
+  | 'pattern_match'
+  | 'step_count'
+  | 'times_table';
 
 interface TwoPlayerRaceArenaProps {
   gameId: TwoPlayerRaceGameId;
@@ -81,6 +84,21 @@ const GAME_META: Record<
     title: 'Turbo Car Rally',
     containerBg:
       'bg-[linear-gradient(180deg,#4ade80_0%,#22c55e_22%,#334155_23%,#1e293b_77%,#22c55e_78%,#16a34a_100%)]',
+  },
+  pattern_match: {
+    title: 'Pattern Match',
+    containerBg:
+      'bg-[linear-gradient(180deg,#f3e8ff_0%,#e9d5ff_38%,#86efac_39%,#4ade80_100%)]',
+  },
+  step_count: {
+    title: 'Step Counting',
+    containerBg:
+      'bg-[linear-gradient(180deg,#bae6fd_0%,#e0f2fe_40%,#4ade80_41%,#16a34a_100%)]',
+  },
+  times_table: {
+    title: 'Times Table Challenge',
+    containerBg:
+      'bg-[linear-gradient(180deg,#7dd3fc_0%,#bae6fd_36%,#0ea5e9_37%,#0284c7_100%)]',
   },
 };
 
@@ -547,6 +565,163 @@ const RaceCar: React.FC<{
       <circle cx={22} cy={16} r={4} fill="#94a3b8" />
       {/* Headlight */}
       <circle cx={40} cy={0} r={4} fill="#fde047" />
+    </motion.g>
+  </g>
+);
+
+const ToyTrain: React.FC<{
+  bodyColor: string;
+  cabColor: string;
+  trimColor: string;
+  isChugging: boolean;
+  isWinner: boolean;
+}> = ({ bodyColor, cabColor, trimColor, isChugging, isWinner }) => (
+  <g>
+    {/* Steam Puffs */}
+    <motion.g
+      animate={
+        isChugging
+          ? { y: [-2, -16], x: [-2, -16], scale: [0.8, 1.5], opacity: [0.9, 0] }
+          : { y: [-2, -10], x: [-1, -10], scale: [0.7, 1.1], opacity: [0.65, 0] }
+      }
+      transition={{ repeat: Infinity, duration: isChugging ? 0.5 : 1.1, ease: 'easeOut' }}
+    >
+      <circle cx={20} cy={-38} r={7} fill="#ffffff" opacity={0.85} />
+      <circle cx={10} cy={-44} r={5} fill="#f8fafc" opacity={0.75} />
+    </motion.g>
+
+    <motion.g
+      animate={
+        isWinner
+          ? { y: [0, -10, 0] }
+          : isChugging
+          ? { x: [0, 7, 0], y: [0, -4, 0] }
+          : { y: [0, -1.5, 0] }
+      }
+      transition={
+        isWinner
+          ? { repeat: Infinity, duration: 0.55 }
+          : isChugging
+          ? { duration: 0.32 }
+          : { repeat: Infinity, duration: 0.9, ease: 'easeInOut' }
+      }
+    >
+      {/* Chimney */}
+      <rect x={16} y={-34} width={11} height={18} rx={3} fill="#0f172a" />
+      <rect x={14} y={-37} width={15} height={5} rx={2} fill={trimColor} />
+      {/* Cab */}
+      <rect x={-38} y={-30} width={28} height={36} rx={5} fill={cabColor} stroke="#0f172a" strokeWidth={2.2} />
+      <rect x={-42} y={-34} width={36} height={7} rx={3} fill={trimColor} stroke="#0f172a" strokeWidth={1.8} />
+      <rect x={-32} y={-22} width={16} height={13} rx={3} fill="#e0f2fe" stroke="#0f172a" strokeWidth={1.6} />
+      {/* Boiler */}
+      <rect x={-12} y={-18} width={44} height={24} rx={6} fill={bodyColor} stroke="#0f172a" strokeWidth={2.2} />
+      {/* Front Cowcatcher */}
+      <polygon points="32,-4 44,8 32,8" fill={trimColor} stroke="#0f172a" strokeWidth={1.8} />
+      {/* Wheels */}
+      <circle cx={-24} cy={12} r={10} fill="#334155" stroke="#0f172a" strokeWidth={2.2} />
+      <circle cx={-24} cy={12} r={4} fill={trimColor} />
+      <circle cx={2} cy={12} r={8.5} fill="#334155" stroke="#0f172a" strokeWidth={2.2} />
+      <circle cx={2} cy={12} r={3.5} fill={trimColor} />
+      <circle cx={22} cy={12} r={8.5} fill="#334155" stroke="#0f172a" strokeWidth={2.2} />
+      <circle cx={22} cy={12} r={3.5} fill={trimColor} />
+    </motion.g>
+  </g>
+);
+
+const HoppingBunny: React.FC<{
+  furColor: string;
+  earInnerColor: string;
+  vestColor: string;
+  isHopping: boolean;
+  isWinner: boolean;
+}> = ({ furColor, earInnerColor, vestColor, isHopping, isWinner }) => (
+  <motion.g
+    animate={
+      isWinner
+        ? { y: [0, -24, 0] }
+        : isHopping
+        ? { y: [0, -26, 0], rotate: [0, -8, 0] }
+        : { y: [0, -3, 0] }
+    }
+    transition={
+      isWinner
+        ? { repeat: Infinity, duration: 0.55, ease: 'easeInOut' }
+        : isHopping
+        ? { duration: 0.42, ease: 'easeOut' }
+        : { repeat: Infinity, duration: 1.1, ease: 'easeInOut' }
+    }
+  >
+    {/* Fluffy Tail */}
+    <circle cx={-26} cy={12} r={8} fill="#ffffff" stroke="#0f172a" strokeWidth={1.8} />
+    {/* Back Foot */}
+    <ellipse cx={-8} cy={28} rx={14} ry={6} fill={furColor} stroke="#0f172a" strokeWidth={2} />
+    {/* Body */}
+    <ellipse cx={-4} cy={10} rx={20} ry={18} fill={vestColor} stroke="#0f172a" strokeWidth={2.2} />
+    {/* Front Paws */}
+    <ellipse cx={16} cy={10} rx={8} ry={5} fill={furColor} stroke="#0f172a" strokeWidth={1.8} />
+    {/* Ears */}
+    <g transform="translate(-4, -30) rotate(-14)">
+      <ellipse cx={0} cy={0} rx={6} ry={18} fill={furColor} stroke="#0f172a" strokeWidth={2} />
+      <ellipse cx={0} cy={1} rx={3} ry={12} fill={earInnerColor} />
+    </g>
+    <g transform="translate(8, -31) rotate(8)">
+      <ellipse cx={0} cy={0} rx={6} ry={18} fill={furColor} stroke="#0f172a" strokeWidth={2} />
+      <ellipse cx={0} cy={1} rx={3} ry={12} fill={earInnerColor} />
+    </g>
+    {/* Head */}
+    <circle cx={6} cy={-12} r={16} fill={furColor} stroke="#0f172a" strokeWidth={2.2} />
+    {/* Eye & Nose */}
+    <circle cx={12} cy={-15} r={2.8} fill="#0f172a" />
+    <circle cx={13} cy={-16} r={1} fill="#ffffff" />
+    <ellipse cx={20} cy={-11} rx={3} ry={2.2} fill="#fb7185" />
+  </motion.g>
+);
+
+const JetSkiRacer: React.FC<{
+  hullColor: string;
+  stripeColor: string;
+  helmetColor: string;
+  isBoosting: boolean;
+  isWinner: boolean;
+}> = ({ hullColor, stripeColor, helmetColor, isBoosting, isWinner }) => (
+  <g>
+    {/* Water Spray */}
+    <motion.g
+      animate={
+        isBoosting
+          ? { scale: [1, 1.5, 1], opacity: [0.95, 0.5, 0.95] }
+          : { scale: [0.9, 1.1, 0.9], opacity: 0.7 }
+      }
+      transition={{ repeat: Infinity, duration: isBoosting ? 0.35 : 0.8 }}
+    >
+      <path d="M -36 10 Q -58 2 -66 14 Q -50 18 -34 16 Z" fill="#e0f2fe" />
+      <circle cx={-58} cy={-2} r={4} fill="#ffffff" />
+      <circle cx={-66} cy={6} r={3} fill="#ffffff" />
+    </motion.g>
+
+    <motion.g
+      animate={
+        isWinner
+          ? { y: [0, -14, 0], rotate: [0, -6, 0] }
+          : isBoosting
+          ? { x: [0, 8, 0], y: [0, -7, 0], rotate: [0, -5, 0] }
+          : { y: [0, -3, 0], rotate: [-1.5, 1.5, -1.5] }
+      }
+      transition={
+        isWinner
+          ? { repeat: Infinity, duration: 0.55 }
+          : isBoosting
+          ? { duration: 0.35 }
+          : { repeat: Infinity, duration: 1.1, ease: 'easeInOut' }
+      }
+    >
+      {/* Rider */}
+      <rect x={-12} y={-20} width={16} height={18} rx={6} fill={hullColor} stroke="#0f172a" strokeWidth={2} />
+      <circle cx={0} cy={-29} r={10.5} fill={helmetColor} stroke="#0f172a" strokeWidth={2} />
+      <rect x={4} y={-33} width={8} height={6} rx={2} fill="#0f172a" />
+      {/* Jet Ski Hull */}
+      <path d="M -38 4 L 32 4 L 46 -6 L 18 -10 L 6 -2 L -32 -4 Z" fill={hullColor} stroke="#0f172a" strokeWidth={2.2} />
+      <path d="M -34 4 L 32 4 L 24 14 L -28 14 Z" fill={stripeColor} stroke="#0f172a" strokeWidth={2} />
     </motion.g>
   </g>
 );
@@ -1221,6 +1396,243 @@ export const TwoPlayerRaceArena: React.FC<TwoPlayerRaceArenaProps> = ({
                   bodyColor="#ea580c"
                   cabinColor="#fed7aa"
                   stripeColor="#ffffff"
+                  isBoosting={lastAction?.side === 'p2'}
+                  isWinner={winner === 'p2'}
+                />
+              </motion.g>
+            </>
+          )}
+
+          {gameId === 'pattern_match' && (
+            <>
+              {/* Playroom Sky + Rainbow Pattern Blocks + Grass */}
+              <rect x={0} y={0} width={960} height={175} fill="#f3e8ff" />
+              <rect x={0} y={175} width={960} height={285} fill="#4ade80" />
+              {/* Decorative Pattern Arch */}
+              <path d="M 330 175 A 150 110 0 0 1 630 175" fill="none" stroke="#c084fc" strokeWidth={18} opacity={0.5} />
+              <path d="M 356 175 A 124 88 0 0 1 604 175" fill="none" stroke="#f472b6" strokeWidth={14} opacity={0.5} />
+              <path d="M 380 175 A 100 66 0 0 1 580 175" fill="none" stroke="#facc15" strokeWidth={12} opacity={0.6} />
+
+              {/* Train Tracks */}
+              {[256, 368].map((trackY, idx) => (
+                <g key={idx}>
+                  <rect x={40} y={trackY + 18} width={860} height={14} rx={7} fill="#a855f7" opacity={0.25} />
+                  {Array.from({ length: 22 }).map((_, t) => (
+                    <rect
+                      key={t}
+                      x={56 + t * 38}
+                      y={trackY + 14}
+                      width={12}
+                      height={18}
+                      rx={3}
+                      fill={t % 2 === 0 ? '#78350f' : '#92400e'}
+                    />
+                  ))}
+                  <line x1={48} y1={trackY + 19} x2={896} y2={trackY + 19} stroke="#e2e8f0" strokeWidth={4} />
+                  <line x1={48} y1={trackY + 26} x2={896} y2={trackY + 26} stroke="#cbd5e1" strokeWidth={4} />
+                </g>
+              ))}
+
+              {/* Star Finish Station */}
+              <line x1={endX} y1={175} x2={endX} y2={440} stroke="#9333ea" strokeWidth={4} strokeDasharray="10 7" />
+              <g transform={`translate(${endX + 42}, 288)`}>
+                <rect x={-26} y={-44} width={52} height={116} rx={12} fill="#facc15" stroke="#a16207" strokeWidth={3} />
+                <polygon
+                  points="0,-24 7,-8 24,-8 10,2 15,18 0,9 -15,18 -10,2 -24,-8 -7,-8"
+                  fill="#ffffff"
+                  stroke="#a16207"
+                  strokeWidth={2}
+                />
+              </g>
+              <text
+                x={endX}
+                y={162}
+                textAnchor="middle"
+                fill="#6b21a8"
+                fontSize="13"
+                fontWeight="800"
+                fontFamily="Outfit, sans-serif"
+              >
+                STAR STATION
+              </text>
+
+              {/* Blue Toy Train */}
+              <motion.g
+                initial={false}
+                animate={{ x: p1X, y: 248 }}
+                transition={{ type: 'spring', stiffness: 205, damping: 18 }}
+              >
+                <ToyTrain
+                  bodyColor="#2563eb"
+                  cabColor="#1d4ed8"
+                  trimColor="#fde047"
+                  isChugging={lastAction?.side === 'p1'}
+                  isWinner={winner === 'p1'}
+                />
+              </motion.g>
+
+              {/* Orange Toy Train */}
+              <motion.g
+                initial={false}
+                animate={{ x: p2X, y: 360 }}
+                transition={{ type: 'spring', stiffness: 205, damping: 18 }}
+              >
+                <ToyTrain
+                  bodyColor="#ea580c"
+                  cabColor="#c2410c"
+                  trimColor="#fef08a"
+                  isChugging={lastAction?.side === 'p2'}
+                  isWinner={winner === 'p2'}
+                />
+              </motion.g>
+            </>
+          )}
+
+          {gameId === 'step_count' && (
+            <>
+              {/* Sunny Meadow + Stepping Stones */}
+              <rect x={0} y={0} width={960} height={180} fill="#bae6fd" />
+              <circle cx={120} cy={70} r={34} fill="#fde047" opacity={0.9} />
+              <rect x={0} y={180} width={960} height={280} fill="#22c55e" />
+
+              {Array.from({ length: maxSteps + 1 }).map((_, idx) => {
+                const stoneX = startX + (idx / maxSteps) * trackWidth;
+                return (
+                  <g key={idx}>
+                    <ellipse cx={stoneX} cy={272} rx={26} ry={10} fill="#fef08a" stroke="#ca8a04" strokeWidth={2.5} />
+                    <ellipse cx={stoneX} cy={386} rx={26} ry={10} fill="#fef08a" stroke="#ca8a04" strokeWidth={2.5} />
+                    <text
+                      x={stoneX}
+                      y={276}
+                      textAnchor="middle"
+                      fill="#854d0e"
+                      fontSize="12"
+                      fontWeight="800"
+                      fontFamily="Outfit, sans-serif"
+                    >
+                      {idx}
+                    </text>
+                    <text
+                      x={stoneX}
+                      y={390}
+                      textAnchor="middle"
+                      fill="#854d0e"
+                      fontSize="12"
+                      fontWeight="800"
+                      fontFamily="Outfit, sans-serif"
+                    >
+                      {idx}
+                    </text>
+                  </g>
+                );
+              })}
+
+              {/* Golden Carrot Finish Trophy */}
+              <line x1={endX} y1={182} x2={endX} y2={440} stroke="#ffffff" strokeWidth={4} strokeDasharray="8 6" />
+              <g transform={`translate(${endX + 46}, 315)`}>
+                <ellipse cx={0} cy={36} rx={22} ry={8} fill="#15803d" />
+                <polygon points="0,-24 14,22 -14,22" fill="#f97316" stroke="#9a3412" strokeWidth={2} />
+                <path d="M -8 -24 Q 0 -42 8 -24 Z" fill="#16a34a" stroke="#14532d" strokeWidth={1.6} />
+              </g>
+              <text
+                x={endX}
+                y={168}
+                textAnchor="middle"
+                fill="#065f46"
+                fontSize="13"
+                fontWeight="800"
+                fontFamily="Outfit, sans-serif"
+              >
+                FINISH
+              </text>
+
+              {/* Blue Bunny */}
+              <motion.g
+                initial={false}
+                animate={{ x: p1X, y: 238 }}
+                transition={{ type: 'spring', stiffness: 215, damping: 16 }}
+              >
+                <HoppingBunny
+                  furColor="#93c5fd"
+                  earInnerColor="#f472b6"
+                  vestColor="#2563eb"
+                  isHopping={lastAction?.side === 'p1'}
+                  isWinner={winner === 'p1'}
+                />
+              </motion.g>
+
+              {/* Orange Bunny */}
+              <motion.g
+                initial={false}
+                animate={{ x: p2X, y: 352 }}
+                transition={{ type: 'spring', stiffness: 215, damping: 16 }}
+              >
+                <HoppingBunny
+                  furColor="#fed7aa"
+                  earInnerColor="#fb7185"
+                  vestColor="#ea580c"
+                  isHopping={lastAction?.side === 'p2'}
+                  isWinner={winner === 'p2'}
+                />
+              </motion.g>
+            </>
+          )}
+
+          {gameId === 'times_table' && (
+            <>
+              {/* Sparkling Ocean Wave Race */}
+              <rect x={0} y={0} width={960} height={162} fill="#bae6fd" />
+              <circle cx={820} cy={66} r={32} fill="#fde047" />
+              <rect x={0} y={162} width={960} height={298} fill="#0284c7" />
+              <path d="M 0 162 Q 120 148 240 162 T 480 162 T 720 162 T 960 162 L 960 190 L 0 190 Z" fill="#38bdf8" opacity={0.65} />
+              <line x1={40} y1={314} x2={900} y2={314} stroke="#7dd3fc" strokeWidth={3} strokeDasharray="16 14" opacity={0.65} />
+
+              {/* Golden Trophy Buoy Finish */}
+              <line x1={endX} y1={164} x2={endX} y2={445} stroke="#fde047" strokeWidth={4} strokeDasharray="10 7" />
+              <g transform={`translate(${endX + 44}, 308)`}>
+                <ellipse cx={0} cy={22} rx={24} ry={10} fill="#facc15" stroke="#a16207" strokeWidth={2.5} />
+                <rect x={-12} y={-22} width={24} height={34} rx={6} fill="#fde047" stroke="#a16207" strokeWidth={2.5} />
+                <text x={0} y={1} textAnchor="middle" fill="#854d0e" fontSize="18" fontWeight="900" fontFamily="Outfit, sans-serif">
+                  ×
+                </text>
+              </g>
+              <text
+                x={endX}
+                y={150}
+                textAnchor="middle"
+                fill="#0369a1"
+                fontSize="13"
+                fontWeight="800"
+                fontFamily="Outfit, sans-serif"
+              >
+                TROPHY BUOY
+              </text>
+
+              {/* Blue Jet Ski */}
+              <motion.g
+                initial={false}
+                animate={{ x: p1X, y: 246 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+              >
+                <JetSkiRacer
+                  hullColor="#2563eb"
+                  stripeColor="#60a5fa"
+                  helmetColor="#fde047"
+                  isBoosting={lastAction?.side === 'p1'}
+                  isWinner={winner === 'p1'}
+                />
+              </motion.g>
+
+              {/* Orange Jet Ski */}
+              <motion.g
+                initial={false}
+                animate={{ x: p2X, y: 374 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 18 }}
+              >
+                <JetSkiRacer
+                  hullColor="#ea580c"
+                  stripeColor="#fdba74"
+                  helmetColor="#ffffff"
                   isBoosting={lastAction?.side === 'p2'}
                   isWinner={winner === 'p2'}
                 />

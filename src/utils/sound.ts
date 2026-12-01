@@ -497,6 +497,63 @@ const GAME_TRACKS: Record<GalleryGameId, TrackConfig> = {
       N.G3, N.R, N.D3, N.R, N.C3, N.R, N.G3, N.R,
     ],
   },
+
+  // 21. Pattern Match: Playful F Major toy-train marimba melody
+  pattern_match: {
+    bpm: 120,
+    timbre: 'marimba',
+    rhythm: 'march',
+    melody: [
+      N.F4, N.A4, N.C5, N.F5, N.D5, N.C5, N.A4, N.R,
+      N.Bb4, N.D5, N.F5, N.D5, N.C5, N.A4, N.G4, N.R,
+      N.A4, N.C5, N.F5, N.E5, N.D5, N.C5, N.Bb4, N.A4,
+      N.G4, N.A4, N.Bb4, N.C5, N.F5, N.R, N.C5, N.R,
+    ],
+    bass: [
+      N.F3, N.R, N.C3, N.R, N.F3, N.R, N.C3, N.R,
+      N.Bb2, N.R, N.F3, N.R, N.C3, N.R, N.G3, N.R,
+      N.F3, N.R, N.C3, N.R, N.Bb2, N.R, N.F3, N.R,
+      N.C3, N.R, N.G3, N.R, N.F3, N.C3, N.F3, N.R,
+    ],
+  },
+
+  // 22. Step Counting: Bouncy G Major bunny-hop calypso
+  step_count: {
+    bpm: 126,
+    timbre: 'steelpan',
+    rhythm: 'calypso',
+    melody: [
+      N.G4, N.B4, N.D5, N.R, N.G5, N.E5, N.D5, N.R,
+      N.C5, N.E5, N.G5, N.E5, N.D5, N.B4, N.A4, N.R,
+      N.B4, N.D5, N.G5, N.Fs5, N.E5, N.D5, N.C5, N.B4,
+      N.A4, N.B4, N.D5, N.Fs5, N.G5, N.R, N.D5, N.R,
+    ],
+    bass: [
+      N.G3, N.R, N.R, N.D3, N.G3, N.R, N.D3, N.R,
+      N.C3, N.R, N.R, N.G3, N.G3, N.R, N.D3, N.R,
+      N.E3, N.R, N.B2, N.R, N.C3, N.R, N.G3, N.R,
+      N.D3, N.R, N.A3, N.R, N.G3, N.R, N.D3, N.R,
+    ],
+  },
+
+  // 23. Times Table Challenge: High-energy D Major turbo wave synth
+  times_table: {
+    bpm: 134,
+    timbre: 'synth',
+    rhythm: 'turbo',
+    melody: [
+      N.D5, N.Fs5, N.A5, N.D5, N.B4, N.D5, N.Fs5, N.R,
+      N.G4, N.B4, N.D5, N.G5, N.Fs5, N.D5, N.B4, N.R,
+      N.A4, N.Cs5, N.E5, N.A5, N.G5, N.Fs5, N.E5, N.D5,
+      N.Fs5, N.E5, N.D5, N.A4, N.D5, N.R, N.A4, N.R,
+    ],
+    bass: [
+      N.D3, N.D3, N.A3, N.D3, N.D3, N.D3, N.A3, N.D3,
+      N.G3, N.G3, N.D3, N.G3, N.G3, N.G3, N.D3, N.G3,
+      N.A3, N.A3, N.E3, N.A3, N.A3, N.A3, N.E3, N.A3,
+      N.D3, N.A3, N.D3, N.A3, N.D3, N.R, N.A3, N.R,
+    ],
+  },
 };
 
 function playLeadVoice(
