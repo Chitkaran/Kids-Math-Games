@@ -521,9 +521,16 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
           <span>All Games</span>
         </motion.button>
 
-        <h1 className="font-display text-lg sm:text-xl md:text-2xl lg:text-3xl font-extrabold text-slate-900 truncate">
-          {GAME_TITLES[gameId]}
-        </h1>
+        <div className="flex items-center gap-2 md:gap-2.5 min-w-0">
+          <img
+            src="/logo.png"
+            alt="Kids Math Games"
+            className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 compact-landscape:w-9 compact-landscape:h-9 shrink-0"
+          />
+          <h1 className="font-display text-lg sm:text-xl md:text-2xl lg:text-3xl font-extrabold text-slate-900 truncate">
+            {GAME_TITLES[gameId]}
+          </h1>
+        </div>
 
         <div className="flex items-center gap-2.5 md:gap-4 text-xs sm:text-sm md:text-base lg:text-lg font-semibold text-slate-700 tabular-nums whitespace-nowrap">
           <span className="text-blue-700 font-bold">Score {score}</span>

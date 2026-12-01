@@ -121,21 +121,35 @@ export const CountdownSplash: React.FC<CountdownSplashProps> = ({
           transition={{ type: 'spring', stiffness: 320, damping: 24 }}
           className="relative w-full max-w-md md:max-w-xl lg:max-w-2xl compact-landscape:max-w-md rounded-3xl bg-white border-4 border-white shadow-2xl p-6 sm:p-8 md:p-10 compact-landscape:p-4 flex flex-col items-center text-center gap-4 md:gap-6 compact-landscape:gap-2.5"
         >
-          {onBack && (
-            <motion.button
-              type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
-              onClick={() => {
-                playBackSound(muted);
-                onBack();
-              }}
-              className="self-start inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl border-2 border-amber-500 border-b-[5px] border-b-amber-600 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 font-display text-sm sm:text-base md:text-lg font-extrabold text-amber-950 shadow-md active:translate-y-0.5 cursor-pointer whitespace-nowrap transition-all"
-            >
-              <ArrowLeft className="w-5 h-5 stroke-[2.75]" />
-              <span>{backLabel}</span>
-            </motion.button>
-          )}
+          <div className="w-full flex items-center justify-between gap-2">
+            {onBack ? (
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  playBackSound(muted);
+                  onBack();
+                }}
+                className="inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl border-2 border-amber-500 border-b-[5px] border-b-amber-600 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 font-display text-sm sm:text-base md:text-lg font-extrabold text-amber-950 shadow-md active:translate-y-0.5 cursor-pointer whitespace-nowrap transition-all"
+              >
+                <ArrowLeft className="w-5 h-5 stroke-[2.75]" />
+                <span>{backLabel}</span>
+              </motion.button>
+            ) : (
+              <span />
+            )}
+            <div className="inline-flex items-center gap-2">
+              <img
+                src="/logo.png"
+                alt="Kids Math Games"
+                className="w-11 h-11 sm:w-14 sm:h-14 compact-landscape:w-9 compact-landscape:h-9 shrink-0"
+              />
+              <span className="font-display text-sm sm:text-base font-extrabold text-slate-700">
+                Kids Math Games
+              </span>
+            </div>
+          </div>
 
           <motion.div
             initial={{ scale: 0.85, rotate: -4 }}

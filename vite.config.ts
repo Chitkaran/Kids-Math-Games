@@ -27,6 +27,27 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        name: 'resolve-social-share-urls',
+        transformIndexHtml(html) {
+          const siteUrl = (
+            process.env.SITE_URL ||
+            process.env.APP_URL ||
+            process.env.RENDER_EXTERNAL_URL ||
+            ''
+          ).replace(/\/+$/, '');
+          if (!siteUrl) {
+            return html;
+          }
+          return html
+            .replace(/content="\/og-image\.jpg"/g, `content="${siteUrl}/og-image.jpg"`)
+            .replace(/"image": "\/og-image\.jpg"/g, `"image": "${siteUrl}/og-image.jpg"`)
+            .replace(
+              '</head>',
+              `    <link rel="canonical" href="${siteUrl}/" />\n    <meta property="og:url" content="${siteUrl}/" />\n  </head>`
+            );
+        },
+      },
     ],
     resolve: {
       alias: {

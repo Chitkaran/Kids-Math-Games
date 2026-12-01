@@ -410,6 +410,11 @@ export const TugOfWarArena: React.FC<TugOfWarArenaProps> = ({
             <LayoutGrid className="w-4 h-4 stroke-[2.5]" />
             <span className="hidden lg:inline">All Games</span>
           </button>
+          <img
+            src="/logo.png"
+            alt="Kids Math Games"
+            className="w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 compact-landscape:w-8 compact-landscape:h-8 shrink-0"
+          />
           <h1 className="hidden md:inline font-display text-base lg:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">
             Math Tug of War
           </h1>

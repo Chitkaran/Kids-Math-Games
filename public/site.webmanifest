@@ -1,0 +1,23 @@
+{
+  "name": "Kids Math Games",
+  "short_name": "Kids Math",
+  "description": "Play 23 exciting 2-player battles and solo math games for kids! Practice addition, subtraction, multiplication, patterns, and step counting.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eff6ff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -160,6 +160,31 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const origin = window.location.origin;
+    const currentUrl = `${origin}${window.location.pathname}`;
+    const ensureMeta = (attr: 'property' | 'name', key: string, content: string) => {
+      let tag = document.head.querySelector(`meta[${attr}="${key}"]`);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', content);
+    };
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', currentUrl);
+    ensureMeta('property', 'og:url', currentUrl);
+    ensureMeta('property', 'og:image', `${origin}/og-image.jpg`);
+    ensureMeta('name', 'twitter:image', `${origin}/og-image.jpg`);
+  }, []);
+
+  useEffect(() => {
     const updateOrientation = () => {
       setIsMobilePortrait(isMobilePortraitViewport());
     };

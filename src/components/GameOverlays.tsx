@@ -558,14 +558,26 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
               <span>All Games</span>
             </motion.button>
 
-            {hasWins && (
-              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border-2 border-amber-200 text-xs sm:text-sm font-bold tabular-nums">
-                <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
-                <span className="text-blue-700">Blue {matchWins.p1}</span>
-                <span className="text-slate-300">·</span>
-                <span className="text-orange-700">Orange {matchWins.p2}</span>
+            <div className="flex items-center gap-2.5">
+              {hasWins && (
+                <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-50 border-2 border-amber-200 text-xs sm:text-sm font-bold tabular-nums">
+                  <Trophy className="w-4 h-4 text-amber-500 shrink-0" />
+                  <span className="text-blue-700">Blue {matchWins.p1}</span>
+                  <span className="text-slate-300">·</span>
+                  <span className="text-orange-700">Orange {matchWins.p2}</span>
+                </div>
+              )}
+              <div className="flex items-center gap-2.5 shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Kids Math Games"
+                  className="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 compact-landscape:w-10 compact-landscape:h-10 shrink-0"
+                />
+                <span className="hidden sm:inline font-display text-base md:text-lg font-extrabold text-slate-800 whitespace-nowrap">
+                  Kids Math Games
+                </span>
               </div>
-            )}
+            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 p-3.5 sm:p-4 compact-landscape:p-2.5 text-white shadow-md">
