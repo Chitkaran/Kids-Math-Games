@@ -1,0 +1,6 @@
+{
+  "name": "Math Tug of War",
+  "description": "A playful two-player kids math tug-of-war game with addition and subtraction challenges and animated rope-pulling teams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
