@@ -492,7 +492,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
   };
 
   return (
-    <div className="relative h-dvh w-screen overflow-y-auto bg-[linear-gradient(135deg,#dbeafe_0%,#fef9c3_48%,#fce7f3_100%)] flex flex-col">
+    <div className="relative h-full w-full overflow-y-auto bg-[linear-gradient(135deg,#dbeafe_0%,#fef9c3_48%,#fce7f3_100%)] flex flex-col">
       {showCountdown && (
         <CountdownSplash
           gameId={gameId}
@@ -506,7 +506,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
       <CelebrationBurstOverlay popup={cheerPopup} />
 
       {/* Top Bar */}
-      <header className="relative z-20 flex items-center justify-between gap-3 px-4 py-3 md:px-6 md:py-3.5 [@media(max-height:540px)]:py-2 bg-white/90 backdrop-blur-sm border-b border-slate-200 shrink-0">
+      <header className="relative z-20 flex items-center justify-between gap-3 px-4 py-3 md:px-6 md:py-3.5 compact-landscape:py-2 bg-white/90 backdrop-blur-sm border-b border-slate-200 shrink-0">
         <motion.button
           type="button"
           whileHover={{ scale: 1.03 }}
@@ -566,15 +566,15 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
       </header>
 
       {/* Active Mini-Game Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5 md:p-8 [@media(max-height:540px)]:p-2.5">
+      <main className="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5 md:p-8 compact-landscape:p-2.5">
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md md:max-w-2xl lg:max-w-3xl [@media(max-height:540px)]:max-w-lg rounded-3xl bg-white/95 backdrop-blur-sm border-2 border-white shadow-xl p-5 sm:p-7 md:p-9 lg:p-10 [@media(max-height:540px)]:p-4 flex flex-col gap-4 md:gap-6 [@media(max-height:540px)]:gap-2.5 text-center"
+          className="w-full max-w-md md:max-w-2xl lg:max-w-3xl compact-landscape:max-w-lg rounded-3xl bg-white/95 backdrop-blur-sm border-2 border-white shadow-xl p-5 sm:p-7 md:p-9 lg:p-10 compact-landscape:p-4 flex flex-col gap-4 md:gap-6 compact-landscape:gap-2.5 text-center"
         >
           {gameId === 'missing_number' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
                   Fill in the missing number
                 </p>
@@ -609,7 +609,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong('Not quite, try again!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -620,7 +620,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'true_false' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
                   Is this equation true or false?
                 </p>
@@ -650,7 +650,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                     else handleWrong('Oops, that was false!');
                     setTfItem(createTrueFalseItem());
                   }}
-                  className="min-h-[60px] md:min-h-[96px] lg:min-h-[112px] [@media(max-height:540px)]:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-emerald-400 border-b-4 md:border-b-[6px] border-b-emerald-600 bg-emerald-50 hover:bg-emerald-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-emerald-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[60px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-emerald-400 border-b-4 md:border-b-[6px] border-b-emerald-600 bg-emerald-50 hover:bg-emerald-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-emerald-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   True
                 </button>
@@ -661,7 +661,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                     else handleWrong('Oops, that was true!');
                     setTfItem(createTrueFalseItem());
                   }}
-                  className="min-h-[60px] md:min-h-[96px] lg:min-h-[112px] [@media(max-height:540px)]:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-rose-400 border-b-4 md:border-b-[6px] border-b-rose-600 bg-rose-50 hover:bg-rose-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-rose-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[60px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-rose-400 border-b-4 md:border-b-[6px] border-b-rose-600 bg-rose-50 hover:bg-rose-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-rose-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   False
                 </button>
@@ -671,7 +671,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'math_sprint' && !sprintFinished && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
                   Solve as many as you can!
                 </p>
@@ -706,7 +706,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong('Try again!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -736,7 +736,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'compare_numbers' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
                   Pick the right sign
                 </p>
@@ -781,7 +781,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong('Check the numbers again!');
                       }
                     }}
-                    className={`min-h-[64px] md:min-h-[96px] lg:min-h-[112px] [@media(max-height:540px)]:min-h-[54px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${cls} flex flex-col items-center justify-center cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[64px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[54px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${cls} flex flex-col items-center justify-center cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     <span className="font-display text-2xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-none">
                       {sym}
@@ -797,7 +797,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'number_order' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
                   Tap numbers from smallest to largest
                 </p>
@@ -858,7 +858,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                           handleWrong('Find the smallest left!');
                         }
                       }}
-                      className={`min-h-[58px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] font-display text-2xl md:text-3xl lg:text-4xl font-extrabold tabular-nums transition-all ${
+                      className={`min-h-[58px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] font-display text-2xl md:text-3xl lg:text-4xl font-extrabold tabular-nums transition-all ${
                         alreadyPicked
                           ? 'bg-slate-100 border-slate-200 border-b-slate-200 text-slate-300 cursor-default'
                           : `${TILE_COLORS[idx % TILE_COLORS.length]} text-slate-900 cursor-pointer active:translate-y-0.5`
@@ -874,7 +874,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'count_stars' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-900 border border-indigo-700 py-5 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-900 border border-indigo-700 py-5 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-sky-300 mb-3 md:mb-4">
                   How many stars do you see?
                 </p>
@@ -882,7 +882,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   {Array.from({ length: starsQ.count }).map((_, i) => (
                     <Star
                       key={i}
-                      className="w-7 h-7 md:w-10 md:h-10 lg:w-11 lg:h-11 [@media(max-height:540px)]:w-6 [@media(max-height:540px)]:h-6 text-amber-300 fill-amber-300 drop-shadow-xs"
+                      className="w-7 h-7 md:w-10 md:h-10 lg:w-11 lg:h-11 compact-landscape:w-6 compact-landscape:h-6 text-amber-300 fill-amber-300 drop-shadow-xs"
                     />
                   ))}
                 </div>
@@ -914,7 +914,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong('Count them one by one!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -925,7 +925,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'make_ten' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
                   Which number makes 10?
                 </p>
@@ -960,7 +960,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong('Try another partner!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -971,7 +971,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'skip_count' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
                   Counting by {skipQ.step}s — what comes next?
                 </p>
@@ -1011,7 +1011,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong(`Add ${skipQ.step} to the last number!`);
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -1022,7 +1022,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'even_odd' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-purple-600 to-pink-500 text-white py-6 px-4 md:py-8 md:px-6 lg:py-10 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-purple-600 to-pink-500 text-white py-6 px-4 md:py-8 md:px-6 lg:py-10 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
                   Is this number Even or Odd?
                 </p>
@@ -1055,7 +1055,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                       handleWrong('Look at the last digit!');
                     }
                   }}
-                  className="min-h-[64px] md:min-h-[96px] lg:min-h-[112px] [@media(max-height:540px)]:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-blue-400 border-b-4 md:border-b-[6px] border-b-blue-600 bg-blue-50 hover:bg-blue-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[64px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-blue-400 border-b-4 md:border-b-[6px] border-b-blue-600 bg-blue-50 hover:bg-blue-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   Even
                 </button>
@@ -1069,7 +1069,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                       handleWrong('Look at the last digit!');
                     }
                   }}
-                  className="min-h-[64px] md:min-h-[96px] lg:min-h-[112px] [@media(max-height:540px)]:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-pink-400 border-b-4 md:border-b-[6px] border-b-pink-600 bg-pink-50 hover:bg-pink-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-pink-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[64px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-pink-400 border-b-4 md:border-b-[6px] border-b-pink-600 bg-pink-50 hover:bg-pink-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-pink-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   Odd
                 </button>
@@ -1079,12 +1079,12 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'shape_sides' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 [@media(max-height:540px)]:py-3 shadow-md flex flex-col items-center">
+              <div className="rounded-2xl bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3 shadow-md flex flex-col items-center">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
                   How many sides does this {shapeQ.name} have?
                 </p>
-                <div className="w-28 h-28 md:w-40 md:h-40 lg:w-48 lg:h-48 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-24 rounded-2xl bg-white/95 flex items-center justify-center shadow-inner">
-                  <svg viewBox="0 0 100 100" className="w-24 h-24 md:w-36 md:h-36 lg:w-44 lg:h-44 [@media(max-height:540px)]:w-20 [@media(max-height:540px)]:h-20" role="img" aria-label={shapeQ.name}>
+                <div className="w-28 h-28 md:w-40 md:h-40 lg:w-48 lg:h-48 compact-landscape:w-24 compact-landscape:h-24 rounded-2xl bg-white/95 flex items-center justify-center shadow-inner">
+                  <svg viewBox="0 0 100 100" className="w-24 h-24 md:w-36 md:h-36 lg:w-44 lg:h-44 compact-landscape:w-20 compact-landscape:h-20" role="img" aria-label={shapeQ.name}>
                     <polygon
                       points={getPolygonPoints(shapeQ.sides)}
                       fill={shapeQ.color}
@@ -1122,7 +1122,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong('Count each straight edge!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -1133,7 +1133,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'double_it' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-red-500 to-rose-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 [@media(max-height:540px)]:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-red-500 to-rose-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
                   Double the number!
                 </p>
@@ -1170,7 +1170,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong(`Try ${doubleQ.input} + ${doubleQ.input}!`);
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -1181,11 +1181,11 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
           {gameId === 'clock_time' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 [@media(max-height:540px)]:py-3 shadow-md flex flex-col items-center">
+              <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3 shadow-md flex flex-col items-center">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
                   What time does the clock show?
                 </p>
-                <div className="w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 [@media(max-height:540px)]:w-28 [@media(max-height:540px)]:h-28 rounded-full bg-white border-4 border-blue-200 shadow-inner flex items-center justify-center">
+                <div className="w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 compact-landscape:w-28 compact-landscape:h-28 rounded-full bg-white border-4 border-blue-200 shadow-inner flex items-center justify-center">
                   <svg viewBox="0 0 120 120" className="w-full h-full" role="img" aria-label="Analog clock">
                     <circle cx={60} cy={60} r={54} fill="#ffffff" />
                     {[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((num, idx) => {
@@ -1258,7 +1258,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                         handleWrong('Check the short red hour hand!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] [@media(max-height:540px)]:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>

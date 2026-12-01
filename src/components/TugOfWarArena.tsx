@@ -395,10 +395,10 @@ export const TugOfWarArena: React.FC<TugOfWarArenaProps> = ({
   return (
     <section
       aria-label="Tug of War Arena"
-      className="relative flex flex-col h-full w-full bg-sky-100 border-x max-sm:portrait:border-x-0 max-sm:portrait:border-y border-slate-200 overflow-hidden"
+      className="relative flex flex-col h-full w-full bg-sky-100 border-x border-slate-200 overflow-hidden"
     >
       {/* Top Arena HUD */}
-      <header className="relative z-20 flex items-center justify-between gap-2 sm:gap-4 px-2.5 py-1.5 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 [@media(max-height:540px)]:py-1.5 bg-white/95 backdrop-blur-sm border-b border-slate-200 shrink-0">
+      <header className="relative z-20 flex items-center justify-between gap-2 sm:gap-4 px-2.5 py-1.5 sm:px-4 sm:py-2.5 lg:px-5 lg:py-3 compact-landscape:py-1.5 bg-white/95 backdrop-blur-sm border-b border-slate-200 shrink-0">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
@@ -468,7 +468,7 @@ export const TugOfWarArena: React.FC<TugOfWarArenaProps> = ({
             className="inline-flex items-center justify-center gap-1.5 w-8 sm:w-auto sm:px-3 h-8 sm:h-9 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline [@media(max-height:540px)]:hidden lg:inline">
+            <span className="hidden sm:inline compact-landscape:hidden lg:inline">
               Reset
             </span>
           </button>
@@ -479,7 +479,7 @@ export const TugOfWarArena: React.FC<TugOfWarArenaProps> = ({
             className="inline-flex items-center justify-center gap-1.5 w-8 sm:w-auto sm:px-3 h-8 sm:h-9 rounded-lg bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-blue-600"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline [@media(max-height:540px)]:hidden lg:inline">
+            <span className="hidden sm:inline compact-landscape:hidden lg:inline">
               Settings
             </span>
           </button>
@@ -487,7 +487,7 @@ export const TugOfWarArena: React.FC<TugOfWarArenaProps> = ({
       </header>
 
       {/* Tug Progress Bar Strip */}
-      <div className="relative z-10 px-4 sm:px-6 py-1.5 sm:py-2 [@media(max-height:540px)]:py-1 bg-white/75 border-b border-slate-200/80 shrink-0">
+      <div className="relative z-10 px-4 sm:px-6 py-1.5 sm:py-2 compact-landscape:py-1 bg-white/75 border-b border-slate-200/80 shrink-0">
         <div className="relative h-2.5 sm:h-3 w-full max-w-xl mx-auto rounded-full bg-slate-200 overflow-hidden">
           {/* Center tick */}
           <div className="absolute left-1/2 top-0 bottom-0 w-0.5 -translate-x-1/2 bg-slate-400 z-10" />

@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant compact-landscape (@media (max-height: 540px), &:where(.forced-landscape *));
+
 @theme {
   --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
@@ -24,6 +26,17 @@
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+.forced-landscape {
+  position: fixed;
+  top: 0;
+  left: 100vw;
+  width: 100dvh;
+  height: 100vw;
+  transform: rotate(90deg);
+  transform-origin: top left;
+  overflow: hidden;
 }
 
 .font-display {

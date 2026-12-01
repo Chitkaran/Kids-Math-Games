@@ -30,6 +30,11 @@ import {
   stopBackgroundMusic,
 } from './utils/sound';
 
+import {
+  isMobilePortraitViewport,
+  tryLockLandscapeOrientation,
+} from './utils/orientation';
+
 type GameState = 'TITLE_MENU' | 'COUNTDOWN' | 'PLAYING' | 'GAME_OVER';
 
 const STORAGE_WINS_KEY = 'math_tug_of_war_wins_v1';
@@ -123,6 +128,9 @@ export default function App() {
   const [matchWins, setMatchWins] = useState<{ p1: number; p2: number }>(loadSavedWins);
   const [muted, setMuted] = useState<boolean>(loadSavedMuted);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(loadSavedMusicEnabled);
+  const [isMobilePortrait, setIsMobilePortrait] = useState<boolean>(
+    isMobilePortraitViewport
+  );
 
   const pullTimeoutRef = useRef<number | null>(null);
   const cheerTimeoutRef = useRef<number | null>(null);
@@ -149,7 +157,15 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const updateOrientation = () => {
+      setIsMobilePortrait(isMobilePortraitViewport());
+    };
+    updateOrientation();
+    window.addEventListener('resize', updateOrientation);
+    window.addEventListener('orientationchange', updateOrientation);
     return () => {
+      window.removeEventListener('resize', updateOrientation);
+      window.removeEventListener('orientationchange', updateOrientation);
       clearAllTimers();
       stopBackgroundMusic();
     };
@@ -226,6 +242,9 @@ export default function App() {
   );
 
   const startNewRound = useCallback(() => {
+    if (isMobilePortraitViewport()) {
+      void tryLockLandscapeOrientation();
+    }
     clearAllTimers();
     setRopePosition(0);
     setP1RaceProgress(0);
@@ -486,7 +505,7 @@ export default function App() {
       if (e.repeat) return;
       const key = e.key.toLowerCase();
 
-      const p1Map: Record<string, number> = { a: 0, s: 1, d: 2, f: 3 };
+      const p1Map: Record<string, number> = { q: 0, w: 1, a: 2, s: 3 };
       if (key in p1Map) {
         const val = p1Question.options[p1Map[key]];
         if (val !== undefined) handleAnswer('p1', val);
@@ -503,7 +522,7 @@ export default function App() {
       }
 
       if (gameMode === 'pvp') {
-        const p2Map: Record<string, number> = { j: 0, k: 1, l: 2, ';': 3 };
+        const p2Map: Record<string, number> = { o: 0, p: 1, k: 2, l: 3 };
         if (key in p2Map) {
           const val = p2Question.options[p2Map[key]];
           if (val !== undefined) handleAnswer('p2', val);
@@ -519,6 +538,9 @@ export default function App() {
 
   const handleSelectGalleryGame = useCallback(
     (gameId: GalleryGameId) => {
+      if (isMobilePortraitViewport()) {
+        void tryLockLandscapeOrientation();
+      }
       playClickSound(muted);
       clearAllTimers();
       setActiveApp(gameId);
@@ -541,8 +563,14 @@ export default function App() {
     setActiveApp('gallery');
   }, [clearAllTimers, muted]);
 
+  const wrapLandscape = (content: React.ReactNode) => (
+    <div className={isMobilePortrait ? 'forced-landscape' : 'w-full h-full'}>
+      {content}
+    </div>
+  );
+
   if (activeApp === 'gallery') {
-    return (
+    return wrapLandscape(
       <AppGallery
         onSelectGame={handleSelectGalleryGame}
         tugWinsTotal={matchWins.p1 + matchWins.p2}
@@ -555,7 +583,7 @@ export default function App() {
   }
 
   if (!isTwoPlayerGame(activeApp)) {
-    return (
+    return wrapLandscape(
       <BonusMathGames
         gameId={activeApp}
         muted={muted}
@@ -567,8 +595,8 @@ export default function App() {
     );
   }
 
-  return (
-    <main className="relative w-screen h-dvh overflow-hidden grid grid-cols-[20vw_60vw_20vw] max-sm:portrait:grid-cols-1 max-sm:portrait:grid-rows-[23dvh_54dvh_23dvh] bg-slate-50">
+  return wrapLandscape(
+    <main className="relative w-full h-full overflow-hidden grid grid-cols-[20%_60%_20%] bg-slate-50">
       {/* Left Panel (20vw) — Player 1 */}
       <PlayerPanel
         side="left"
@@ -580,7 +608,7 @@ export default function App() {
         disabled={gameState !== 'PLAYING'}
         lockedWrong={p1LockedWrong}
         feedback={p1Feedback}
-        shortcutKeys={gameMode === 'bot' ? ['1', '2', '3', '4'] : ['A', 'S', 'D', 'F']}
+        shortcutKeys={gameMode === 'bot' ? ['1', '2', '3', '4'] : ['Q', 'W', 'A', 'S']}
         onAnswer={(choice) => handleAnswer('p1', choice)}
       />
 
@@ -657,7 +685,7 @@ export default function App() {
         disabled={gameState !== 'PLAYING'}
         lockedWrong={p2LockedWrong}
         feedback={p2Feedback}
-        shortcutKeys={['J', 'K', 'L', ';']}
+        shortcutKeys={['O', 'P', 'K', 'L']}
         isBot={gameMode === 'bot'}
         botProgress={botProgress}
         onAnswer={(choice) => handleAnswer('p2', choice)}

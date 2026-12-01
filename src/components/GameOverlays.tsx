@@ -132,7 +132,7 @@ const GAME_SETUP_INFO: Record<
 const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
   if (gameId === 'rocket_race') {
     return (
-      <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-[#1e1b4b] border-2 border-indigo-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-[#1e1b4b] border-2 border-indigo-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
         <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Rocket Race illustration">
           <circle cx={30} cy={20} r={2} fill="#fde047" />
           <circle cx={90} cy={16} r={2.5} fill="#fde047" />
@@ -159,7 +159,7 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
 
   if (gameId === 'sack_race') {
     return (
-      <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-gradient-to-b from-sky-200 to-emerald-200 border-2 border-emerald-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-gradient-to-b from-sky-200 to-emerald-200 border-2 border-emerald-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
         <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Sack Race illustration">
           <rect x={0} y={62} width={180} height={38} fill="#22c55e" />
           <line x1={146} y1={24} x2={146} y2={95} stroke="#0f172a" strokeWidth={3} strokeDasharray="5 5" />
@@ -188,7 +188,7 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
 
   if (gameId === 'frog_hop') {
     return (
-      <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-sky-500 border-2 border-sky-300 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-sky-500 border-2 border-sky-300 flex items-center justify-center overflow-hidden shadow-md shrink-0">
         <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Lily Pad Hop illustration">
           <ellipse cx={54} cy={72} rx={24} ry={10} fill="#22c55e" stroke="#15803d" strokeWidth={2} />
           <ellipse cx={126} cy={72} rx={24} ry={10} fill="#fde047" stroke="#ca8a04" strokeWidth={2} />
@@ -221,7 +221,7 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
 
   if (gameId === 'balloon_race') {
     return (
-      <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-gradient-to-b from-sky-300 to-sky-100 border-2 border-cyan-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-gradient-to-b from-sky-300 to-sky-100 border-2 border-cyan-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
         <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Balloon Race illustration">
           <ellipse cx={90} cy={18} rx={48} ry={10} fill="#ffffff" />
           <motion.g animate={{ y: [-4, 4, -4] }} transition={{ repeat: Infinity, duration: 2.1, ease: 'easeInOut' }}>
@@ -243,7 +243,7 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
 
   if (gameId === 'boat_race') {
     return (
-      <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-sky-200 border-2 border-teal-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-sky-200 border-2 border-teal-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
         <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Pirate Ship Race illustration">
           <rect x={0} y={58} width={180} height={42} fill="#0284c7" />
           <motion.g animate={{ x: [-4, 5, -4] }} transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}>
@@ -265,7 +265,7 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
 
   if (gameId === 'dino_dash') {
     return (
-      <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-amber-100 border-2 border-lime-500 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-amber-100 border-2 border-lime-500 flex items-center justify-center overflow-hidden shadow-md shrink-0">
         <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Dino Dash illustration">
           <rect x={0} y={64} width={180} height={36} fill="#65a30d" />
           <motion.g animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 0.9, ease: 'easeInOut' }} transform="translate(58, 60)">
@@ -285,7 +285,7 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
 
   if (gameId === 'car_rally') {
     return (
-      <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-slate-700 border-2 border-rose-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+      <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-slate-700 border-2 border-rose-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
         <svg viewBox="0 0 180 100" className="w-full h-full" role="img" aria-label="Turbo Car Rally illustration">
           <line x1={12} y1={50} x2={168} y2={50} stroke="#ffffff" strokeWidth={3} strokeDasharray="10 8" />
           <motion.g animate={{ x: [-4, 6, -4] }} transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}>
@@ -306,7 +306,7 @@ const HeroGameBadge: React.FC<{ gameId: TwoPlayerGameId }> = ({ gameId }) => {
   }
 
   return (
-    <div className="w-28 h-16 sm:w-36 sm:h-20 [@media(max-height:540px)]:w-24 [@media(max-height:540px)]:h-14 rounded-2xl bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-200 border-2 border-blue-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
+    <div className="w-28 h-16 sm:w-36 sm:h-20 compact-landscape:w-24 compact-landscape:h-14 rounded-2xl bg-gradient-to-b from-sky-200 via-sky-100 to-emerald-200 border-2 border-blue-400 flex items-center justify-center overflow-hidden shadow-md shrink-0">
       <svg
         viewBox="0 0 180 100"
         className="w-full h-full"
@@ -401,7 +401,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
   const botPct = (botSpeedIndex / 2) * 100;
 
   return (
-    <div className="fixed inset-0 z-40 overflow-y-auto bg-[linear-gradient(160deg,#7dd3fc_0%,#bae6fd_32%,#fef9c3_66%,#86efac_100%)] p-3 sm:p-6 flex items-center justify-center">
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-[linear-gradient(160deg,#7dd3fc_0%,#bae6fd_32%,#fef9c3_66%,#86efac_100%)] p-3 sm:p-6 compact-landscape:p-2.5 flex items-center justify-center">
       {/* Animated Playful Playground Background Decorations */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         {/* Sun */}
@@ -459,17 +459,17 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-5xl xl:max-w-6xl max-h-[calc(100dvh-16px)] overflow-y-auto rounded-3xl bg-white/90 backdrop-blur-md border-4 border-white shadow-2xl p-4 sm:p-6 lg:p-8 [@media(max-height:540px)]:p-3.5 flex flex-col gap-3.5 sm:gap-5 lg:gap-6 [@media(max-height:540px)]:gap-2.5"
+        className="relative z-10 w-full max-w-5xl xl:max-w-6xl max-h-[calc(100%-16px)] overflow-y-auto rounded-3xl bg-white/90 backdrop-blur-md border-4 border-white shadow-2xl p-4 sm:p-6 lg:p-8 compact-landscape:p-3.5 flex flex-col gap-3.5 sm:gap-5 lg:gap-6 compact-landscape:gap-2.5"
       >
         {/* Top Navigation + Scoreboard + Hero Title */}
-        <div className="flex flex-col gap-3 [@media(max-height:540px)]:gap-2">
+        <div className="flex flex-col gap-3 compact-landscape:gap-2">
           <div className="flex items-center justify-between gap-3">
             <motion.button
               type="button"
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               onClick={onBackToGallery}
-              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 [@media(max-height:540px)]:py-2 rounded-2xl border-2 border-amber-500 border-b-[5px] border-b-amber-600 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 font-display text-sm sm:text-base font-extrabold text-amber-950 shadow-md active:translate-y-0.5 cursor-pointer whitespace-nowrap transition-all"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 compact-landscape:py-2 rounded-2xl border-2 border-amber-500 border-b-[5px] border-b-amber-600 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 font-display text-sm sm:text-base font-extrabold text-amber-950 shadow-md active:translate-y-0.5 cursor-pointer whitespace-nowrap transition-all"
             >
               <ArrowLeft className="w-5 h-5 stroke-[2.75]" />
               <span>All Games</span>
@@ -485,10 +485,10 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 p-3.5 sm:p-4 [@media(max-height:540px)]:p-2.5 text-white shadow-md">
+          <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 p-3.5 sm:p-4 compact-landscape:p-2.5 text-white shadow-md">
             <HeroGameBadge gameId={gameId} />
             <div className="text-center sm:text-left min-w-0 flex-1">
-              <h1 className="font-display text-2xl sm:text-4xl [@media(max-height:540px)]:text-xl font-extrabold tracking-tight drop-shadow-xs">
+              <h1 className="font-display text-2xl sm:text-4xl compact-landscape:text-xl font-extrabold tracking-tight drop-shadow-xs">
                 {info.title}
               </h1>
               <p className="mt-0.5 text-xs sm:text-sm text-blue-100 font-medium">
@@ -499,11 +499,11 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
         </div>
 
         {/* 2-Column Wide Kid-Friendly Controls Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5 [@media(max-height:540px)]:gap-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 compact-landscape:grid-cols-2 gap-3.5 sm:gap-5 compact-landscape:gap-2.5">
           {/* LEFT COLUMN: Players + Math Operations */}
-          <div className="flex flex-col gap-3.5 sm:gap-4 [@media(max-height:540px)]:gap-2.5">
+          <div className="flex flex-col gap-3.5 sm:gap-4 compact-landscape:gap-2.5">
             {/* Players Mode Card */}
-            <div className="rounded-2xl bg-sky-50 border-2 border-sky-200 p-3.5 sm:p-4 [@media(max-height:540px)]:p-2.5 flex flex-col gap-2.5">
+            <div className="rounded-2xl bg-sky-50 border-2 border-sky-200 p-3.5 sm:p-4 compact-landscape:p-2.5 flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-display text-sm sm:text-base font-extrabold text-sky-900">
                   1. Who is Playing?
@@ -513,7 +513,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeGameMode('pvp')}
-                  className={`flex items-center justify-center gap-2 py-2.5 sm:py-3 [@media(max-height:540px)]:py-2 px-3 rounded-xl border-2 border-b-[5px] font-display text-sm sm:text-base font-bold transition-all active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
+                  className={`flex items-center justify-center gap-2 py-2.5 sm:py-3 compact-landscape:py-2 px-3 rounded-xl border-2 border-b-[5px] font-display text-sm sm:text-base font-bold transition-all active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
                     gameMode === 'pvp'
                       ? 'bg-blue-600 border-blue-700 border-b-blue-800 text-white shadow-md shadow-blue-500/20'
                       : 'bg-white border-sky-200 border-b-sky-300 text-slate-700 hover:bg-sky-100/60'
@@ -525,7 +525,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeGameMode('bot')}
-                  className={`flex items-center justify-center gap-2 py-2.5 sm:py-3 [@media(max-height:540px)]:py-2 px-3 rounded-xl border-2 border-b-[5px] font-display text-sm sm:text-base font-bold transition-all active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
+                  className={`flex items-center justify-center gap-2 py-2.5 sm:py-3 compact-landscape:py-2 px-3 rounded-xl border-2 border-b-[5px] font-display text-sm sm:text-base font-bold transition-all active:translate-y-0.5 cursor-pointer whitespace-nowrap ${
                     gameMode === 'bot'
                       ? 'bg-orange-500 border-orange-600 border-b-orange-700 text-white shadow-md shadow-orange-500/20'
                       : 'bg-white border-sky-200 border-b-sky-300 text-slate-700 hover:bg-sky-100/60'
@@ -575,7 +575,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
             </div>
 
             {/* Mathematical Operations Card */}
-            <div className="rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 p-3.5 sm:p-4 [@media(max-height:540px)]:p-2.5 flex flex-col gap-2.5">
+            <div className="rounded-2xl bg-fuchsia-50 border-2 border-fuchsia-200 p-3.5 sm:p-4 compact-landscape:p-2.5 flex flex-col gap-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-display text-sm sm:text-base font-extrabold text-fuchsia-950">
                   2. Pick Math Operations
@@ -594,7 +594,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
                       aria-pressed={active}
                       whileTap={{ scale: 0.94 }}
                       onClick={() => onToggleOperator(op)}
-                      className={`relative flex flex-col items-center justify-center py-2.5 sm:py-3 [@media(max-height:540px)]:py-1.5 px-1.5 rounded-xl border-2 border-b-[5px] transition-all cursor-pointer whitespace-nowrap ${
+                      className={`relative flex flex-col items-center justify-center py-2.5 sm:py-3 compact-landscape:py-1.5 px-1.5 rounded-xl border-2 border-b-[5px] transition-all cursor-pointer whitespace-nowrap ${
                         active
                           ? activeClass
                           : 'bg-white border-slate-200 border-b-slate-300 text-slate-500 hover:border-slate-300 hover:text-slate-800'
@@ -603,7 +603,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
                       {active && (
                         <Check className="w-3.5 h-3.5 text-white absolute top-1.5 right-1.5 stroke-[3]" />
                       )}
-                      <span className="font-display text-2xl sm:text-3xl [@media(max-height:540px)]:text-xl font-extrabold leading-none">
+                      <span className="font-display text-2xl sm:text-3xl compact-landscape:text-xl font-extrabold leading-none">
                         {op}
                       </span>
                       <span className="mt-1 text-[11px] font-bold">
@@ -617,9 +617,9 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
           </div>
 
           {/* RIGHT COLUMN: Level + Cute Goal Slider */}
-          <div className="flex flex-col gap-3.5 sm:gap-4 [@media(max-height:540px)]:gap-2.5">
+          <div className="flex flex-col gap-3.5 sm:gap-4 compact-landscape:gap-2.5">
             {/* Difficulty Card */}
-            <div className="rounded-2xl bg-amber-50 border-2 border-amber-200 p-3.5 sm:p-4 [@media(max-height:540px)]:p-2.5 flex flex-col gap-2.5">
+            <div className="rounded-2xl bg-amber-50 border-2 border-amber-200 p-3.5 sm:p-4 compact-landscape:p-2.5 flex flex-col gap-2.5">
               <span className="font-display text-sm sm:text-base font-extrabold text-amber-950">
                 3. Choose Difficulty
               </span>
@@ -653,7 +653,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
                       type="button"
                       whileTap={{ scale: 0.95 }}
                       onClick={() => onChangeDifficulty(item.id)}
-                      className={`flex flex-col items-center justify-center py-2.5 sm:py-3 [@media(max-height:540px)]:py-1.5 px-2 rounded-xl border-2 border-b-[5px] transition-all cursor-pointer whitespace-nowrap ${
+                      className={`flex flex-col items-center justify-center py-2.5 sm:py-3 compact-landscape:py-1.5 px-2 rounded-xl border-2 border-b-[5px] transition-all cursor-pointer whitespace-nowrap ${
                         isActive
                           ? item.active
                           : 'bg-white border-amber-200 border-b-amber-300 text-slate-700 hover:bg-amber-100/60'
@@ -676,7 +676,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
             </div>
 
             {/* Cute Kid-Style Pulls/Steps Slider Card */}
-            <div className="flex-1 rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-3.5 sm:p-4 [@media(max-height:540px)]:p-2.5 flex flex-col justify-between gap-2.5">
+            <div className="flex-1 rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-3.5 sm:p-4 compact-landscape:p-2.5 flex flex-col justify-between gap-2.5">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="steps-goal-slider"
@@ -730,7 +730,7 @@ export const TitleMenuOverlay: React.FC<TitleMenuOverlayProps> = ({
           whileHover={{ scale: 1.01 }}
           whileTap={{ scale: 0.98 }}
           onClick={onStartGame}
-          className="w-full flex items-center justify-center gap-2.5 py-3.5 sm:py-4 [@media(max-height:540px)]:py-2.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 border-2 border-emerald-600 border-b-[6px] border-b-emerald-700 text-white font-display text-lg sm:text-2xl font-extrabold shadow-lg shadow-emerald-500/25 transition-all active:translate-y-0.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+          className="w-full flex items-center justify-center gap-2.5 py-3.5 sm:py-4 compact-landscape:py-2.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 border-2 border-emerald-600 border-b-[6px] border-b-emerald-700 text-white font-display text-lg sm:text-2xl font-extrabold shadow-lg shadow-emerald-500/25 transition-all active:translate-y-0.5 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
         >
           <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-200" />
           <Play className="w-5 h-5 sm:w-6 sm:h-6 fill-current" />
@@ -764,12 +764,12 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
   const info = GAME_SETUP_INFO[gameId];
 
   return (
-    <div className="absolute inset-0 z-30 flex items-center sm:items-start justify-center sm:pt-14 bg-slate-900/20 p-2.5 sm:p-5 pointer-events-auto">
+    <div className="absolute inset-0 z-30 flex items-center sm:items-start compact-landscape:items-center justify-center sm:pt-14 compact-landscape:pt-0 bg-slate-900/20 p-2.5 sm:p-5 compact-landscape:p-2 pointer-events-auto">
       <motion.div
         initial={{ opacity: 0, scale: 0.92, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-        className="w-full max-w-md md:max-w-lg lg:max-w-xl max-h-[calc(100%-16px)] overflow-y-auto rounded-3xl bg-white/95 backdrop-blur-sm border-4 border-white shadow-2xl p-5 sm:p-7 md:p-8 text-center flex flex-col gap-3 sm:gap-4"
+        className="w-full max-w-md md:max-w-lg lg:max-w-xl max-h-[calc(100%-16px)] overflow-y-auto rounded-3xl bg-white/95 backdrop-blur-sm border-4 border-white shadow-2xl p-5 sm:p-7 md:p-8 compact-landscape:p-4 text-center flex flex-col gap-3 sm:gap-4 compact-landscape:gap-2"
       >
         <div
           className={`mx-auto w-14 h-14 md:w-18 md:h-18 rounded-2xl flex items-center justify-center ${
