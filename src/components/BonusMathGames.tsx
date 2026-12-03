@@ -370,6 +370,11 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
 
   const popupTimerRef = useRef<number | null>(null);
   const confettiTimerRef = useRef<number | null>(null);
+  const lastTapRef = useRef<{ time: number; btn: HTMLButtonElement | null }>({
+    time: 0,
+    btn: null,
+  });
+  const lastSolveMsRef = useRef<number>(0);
 
   const clearEffectTimers = useCallback(() => {
     if (popupTimerRef.current !== null) {
@@ -474,6 +479,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
   };
 
   const handleCorrect = (msg = 'Good job!') => {
+    lastSolveMsRef.current = performance.now();
     const nextStreak = streak + 1;
     playPullSound(true, muted);
     if (nextStreak >= 2) {
@@ -489,6 +495,24 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
     playWrongSound(muted);
     setStreak(0);
     setFeedback({ ok: false, text: msg });
+  };
+
+  const handleMainClickCapture = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement | null;
+    const btn = target?.closest('button');
+    if (!btn) return;
+
+    const now = performance.now();
+    if (
+      (now - lastTapRef.current.time < 350 && lastTapRef.current.btn === btn) ||
+      now - lastSolveMsRef.current < 280
+    ) {
+      e.stopPropagation();
+      e.preventDefault();
+      return;
+    }
+
+    lastTapRef.current = { time: now, btn };
   };
 
   return (
@@ -573,7 +597,10 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
       </header>
 
       {/* Active Mini-Game Card */}
-      <main className="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5 md:p-8 compact-landscape:p-2.5">
+      <main
+        onClickCapture={handleMainClickCapture}
+        className="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5 md:p-8 compact-landscape:p-2.5"
+      >
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

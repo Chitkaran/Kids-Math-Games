@@ -139,6 +139,10 @@ export default function App() {
   const cheerTimeoutRef = useRef<number | null>(null);
   const p1TimerRef = useRef<number | null>(null);
   const p2TimerRef = useRef<number | null>(null);
+  const p1LastAnsweredIdRef = useRef<string | null>(null);
+  const p2LastAnsweredIdRef = useRef<string | null>(null);
+  const p1LastTapMsRef = useRef<number>(0);
+  const p2LastTapMsRef = useRef<number>(0);
 
   const clearAllTimers = useCallback(() => {
     if (pullTimeoutRef.current !== null) {
@@ -185,6 +189,22 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const preventDoubleClick = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+    const preventPinchZoom = (e: TouchEvent) => {
+      if (e.touches.length > 1) {
+        e.preventDefault();
+      }
+    };
+    const preventGesture = (e: Event) => {
+      e.preventDefault();
+    };
+
+    document.addEventListener('dblclick', preventDoubleClick, { passive: false });
+    document.addEventListener('touchstart', preventPinchZoom, { passive: false });
+    document.addEventListener('gesturestart', preventGesture, { passive: false });
+
     const updateOrientation = () => {
       setIsMobilePortrait(isMobilePortraitViewport());
     };
@@ -192,6 +212,9 @@ export default function App() {
     window.addEventListener('resize', updateOrientation);
     window.addEventListener('orientationchange', updateOrientation);
     return () => {
+      document.removeEventListener('dblclick', preventDoubleClick);
+      document.removeEventListener('touchstart', preventPinchZoom);
+      document.removeEventListener('gesturestart', preventGesture);
       window.removeEventListener('resize', updateOrientation);
       window.removeEventListener('orientationchange', updateOrientation);
       clearAllTimers();
@@ -292,6 +315,10 @@ export default function App() {
     setP1LockedWrong(false);
     setP2LockedWrong(false);
     setBotProgress(0);
+    p1LastAnsweredIdRef.current = null;
+    p2LastAnsweredIdRef.current = null;
+    p1LastTapMsRef.current = 0;
+    p2LastTapMsRef.current = 0;
     setGameState('COUNTDOWN');
   }, [activeApp, clearAllTimers, difficulty, enabledOperators]);
 
@@ -339,6 +366,17 @@ export default function App() {
       const question = isP1 ? p1Question : p2Question;
       const isLocked = isP1 ? p1LockedWrong : p2LockedWrong;
       if (isLocked) return;
+
+      const answeredIdRef = isP1 ? p1LastAnsweredIdRef : p2LastAnsweredIdRef;
+      const lastTapMsRef = isP1 ? p1LastTapMsRef : p2LastTapMsRef;
+      const now = performance.now();
+
+      // Prevent double-tap on the same question or rapid accidental multi-tap
+      if (answeredIdRef.current === question.id) return;
+      if (now - lastTapMsRef.current < 320) return;
+
+      lastTapMsRef.current = now;
+      answeredIdRef.current = question.id;
 
       if (choice === question.answer) {
         const nextStreak = (isP1 ? p1Streak : p2Streak) + 1;
@@ -438,40 +476,111 @@ export default function App() {
           }
         }, 260);
       } else {
+        // Wrong answer in 2-player game gives the other player +1 point
         playWrongSound(muted);
+        const otherSide: 'p1' | 'p2' = isP1 ? 'p2' : 'p1';
+        const otherShortName = isP1 ? (gameMode === 'bot' ? 'Bot' : 'P2') : 'P1';
+
+        if (pullTimeoutRef.current !== null) {
+          window.clearTimeout(pullTimeoutRef.current);
+        }
+        if (cheerTimeoutRef.current !== null) {
+          window.clearTimeout(cheerTimeoutRef.current);
+        }
+        setLastPull({ id: Date.now(), side: otherSide });
+        pullTimeoutRef.current = window.setTimeout(() => {
+          setLastPull(null);
+        }, 520);
+
+        setCheerPopup({
+          id: Date.now(),
+          side: otherSide,
+          text: '+1 Point!',
+          streak: 0,
+          isStreakBlast: false,
+        });
+        cheerTimeoutRef.current = window.setTimeout(() => {
+          setCheerPopup(null);
+        }, 950);
+
         if (isP1) {
           setP1Streak(0);
           setP1LockedWrong(true);
           setP1Feedback({
             type: 'wrong',
-            message: 'Try again!',
+            message: `Oops! +1 ${otherShortName}`,
             selectedValue: choice,
           });
-          if (p1TimerRef.current !== null) window.clearTimeout(p1TimerRef.current);
-          p1TimerRef.current = window.setTimeout(() => {
-            setP1LockedWrong(false);
-            setP1Feedback(null);
-          }, 650);
+          setP2Solved((prev) => prev + 1);
         } else {
           setP2Streak(0);
           setP2LockedWrong(true);
           setP2Feedback({
             type: 'wrong',
-            message: 'Try again!',
+            message: 'Oops! +1 P1',
             selectedValue: choice,
           });
-          if (p2TimerRef.current !== null) window.clearTimeout(p2TimerRef.current);
-          p2TimerRef.current = window.setTimeout(() => {
+          setP1Solved((prev) => prev + 1);
+        }
+
+        if (activeApp === 'tug_of_war') {
+          const nextPos = isP1 ? ropePosition + 1 : ropePosition - 1;
+          setRopePosition(nextPos);
+
+          if (Math.abs(nextPos) >= maxSteps) {
+            const roundWinner: 'p1' | 'p2' = nextPos <= -maxSteps ? 'p1' : 'p2';
+            setWinner(roundWinner);
+            setGameState('GAME_OVER');
+            setMatchWins((prev) => ({
+              ...prev,
+              [roundWinner]: prev[roundWinner] + 1,
+            }));
+            playVictoryFanfare(muted);
+            return;
+          }
+        } else {
+          const nextOtherProgress = isP1 ? p2RaceProgress + 1 : p1RaceProgress + 1;
+          if (isP1) {
+            setP2RaceProgress(nextOtherProgress);
+          } else {
+            setP1RaceProgress(nextOtherProgress);
+          }
+
+          if (nextOtherProgress >= maxSteps) {
+            setWinner(otherSide);
+            setGameState('GAME_OVER');
+            setMatchWins((prev) => ({
+              ...prev,
+              [otherSide]: prev[otherSide] + 1,
+            }));
+            playVictoryFanfare(muted);
+            return;
+          }
+        }
+
+        const timerRef = isP1 ? p1TimerRef : p2TimerRef;
+        if (timerRef.current !== null) {
+          window.clearTimeout(timerRef.current);
+        }
+        timerRef.current = window.setTimeout(() => {
+          if (isP1) {
+            setP1LockedWrong(false);
+            setP1Feedback(null);
+            setP1Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
+          } else {
             setP2LockedWrong(false);
             setP2Feedback(null);
-          }, 650);
-        }
+            setP2Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
+            setBotProgress(0);
+          }
+        }, 650);
       }
     },
     [
       activeApp,
       difficulty,
       enabledOperators,
+      gameMode,
       gameState,
       maxSteps,
       muted,

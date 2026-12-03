@@ -929,13 +929,13 @@ export const VictoryOverlay: React.FC<VictoryOverlayProps> = ({
           <div>
             <div className="text-xs md:text-sm font-semibold text-slate-500">Player 1 (Blue)</div>
             <div className="font-display text-2xl md:text-3xl font-bold text-blue-700">
-              {p1Solved} solved
+              {p1Solved} {p1Solved === 1 ? 'pt' : 'pts'}
             </div>
           </div>
           <div>
             <div className="text-xs md:text-sm font-semibold text-slate-500">{p2Label} (Orange)</div>
             <div className="font-display text-2xl md:text-3xl font-bold text-orange-700">
-              {p2Solved} solved
+              {p2Solved} {p2Solved === 1 ? 'pt' : 'pts'}
             </div>
           </div>
         </div>

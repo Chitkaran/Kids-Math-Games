@@ -8,6 +8,13 @@
 }
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+  }
+
   html,
   body,
   #root {

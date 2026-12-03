@@ -81,7 +81,9 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 text-[11px] lg:text-xs font-semibold text-slate-600 tabular-nums whitespace-nowrap shrink-0">
-          <span>{solvedCount} solved</span>
+          <span>
+            {solvedCount} {solvedCount === 1 ? 'pt' : 'pts'}
+          </span>
           <span className="hidden sm:inline compact-landscape:hidden lg:inline text-slate-300" aria-hidden="true">
             ·
           </span>
