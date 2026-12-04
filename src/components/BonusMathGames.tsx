@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -10,8 +10,42 @@ import {
   Volume2,
   VolumeX,
   Flame,
+  Zap,
+  Trophy,
+  Target,
+  Sparkles,
+  Award,
 } from 'lucide-react';
 import { generateMathQuestion, type MathQuestion } from '../utils/mathQuestions';
+import {
+  SOLO_MILESTONES,
+  SOLO_TASK_SEQUENCE,
+  createClockTimeQuestion,
+  createCompareQuestion,
+  createCountStarsQuestion,
+  createDoubleItQuestion,
+  createEvenOddQuestion,
+  createMakeTenQuestion,
+  createMissingNumberQuestion,
+  createNumberOrderQuestion,
+  createShapeSidesQuestion,
+  createSkipCountQuestion,
+  createSoloChallenge,
+  createTrueFalseItem,
+  getSoloLevelInfo,
+  type ClockTimeItem,
+  type CompareItem,
+  type CountStarsItem,
+  type DoubleItItem,
+  type EvenOddItem,
+  type MakeTargetItem,
+  type MissingNumberItem,
+  type NumberOrderItem,
+  type ShapeSidesItem,
+  type SkipCountItem,
+  type SoloChallenge,
+  type TrueFalseItem,
+} from '../utils/soloChallenges';
 import {
   playBackSound,
   playClickSound,
@@ -36,11 +70,8 @@ interface BonusMathGamesProps {
   onToggleMute: () => void;
   musicEnabled: boolean;
   onToggleMusic: () => void;
+  onStartPlay?: () => void;
   onBackToGallery: () => void;
-}
-
-function randomInt(min: number, max: number): number {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
 const GOOD_JOB_PHRASES = ['Good job!', 'Awesome!', 'Super!', 'Way to go!', 'Nice!'];
@@ -52,210 +83,6 @@ const TILE_COLORS = [
   'bg-violet-50 border-violet-300 border-b-violet-500 hover:bg-violet-100',
 ];
 
-interface TrueFalseItem {
-  id: string;
-  a: number;
-  b: number;
-  operator: MathQuestion['operator'];
-  shownResult: number;
-  isCorrect: boolean;
-}
-
-function createTrueFalseItem(): TrueFalseItem {
-  const q = generateMathQuestion('explorer', ['+', '-', '×']);
-  const isCorrect = Math.random() < 0.5;
-  const shownResult = isCorrect
-    ? q.answer
-    : q.options.find((o) => o !== q.answer) ?? q.answer + 2;
-  return {
-    id: q.id,
-    a: q.a,
-    b: q.b,
-    operator: q.operator,
-    shownResult,
-    isCorrect,
-  };
-}
-
-function createMissingNumberQuestion(): {
-  id: string;
-  a: number;
-  operator: '+' | '-';
-  result: number;
-  missing: number;
-  options: number[];
-} {
-  const q = generateMathQuestion('explorer', ['+', '-']);
-  const distractors = q.options.filter((o) => o !== q.answer);
-  const pool = Array.from(
-    new Set([q.b, ...distractors, q.b + 1, Math.max(0, q.b - 1), q.b + 2])
-  ).slice(0, 4);
-  pool.sort(() => Math.random() - 0.5);
-  return {
-    id: q.id,
-    a: q.a,
-    operator: q.operator as '+' | '-',
-    result: q.answer,
-    missing: q.b,
-    options: pool,
-  };
-}
-
-function createCompareQuestion(): {
-  id: string;
-  left: number;
-  right: number;
-  answer: '<' | '=' | '>';
-} {
-  const left = randomInt(1, 30);
-  const makeEqual = Math.random() < 0.2;
-  let right = makeEqual ? left : randomInt(1, 30);
-  if (!makeEqual && right === left) {
-    right = left + 2;
-  }
-  const answer = left < right ? '<' : left > right ? '>' : '=';
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    left,
-    right,
-    answer,
-  };
-}
-
-function createNumberOrderQuestion(): {
-  id: string;
-  numbers: number[];
-  sorted: number[];
-} {
-  const set = new Set<number>();
-  while (set.size < 4) {
-    set.add(randomInt(1, 30));
-  }
-  const sorted = Array.from(set).sort((a, b) => a - b);
-  const numbers = [...sorted].sort(() => Math.random() - 0.5);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    numbers,
-    sorted,
-  };
-}
-
-function createCountStarsQuestion(): {
-  id: string;
-  count: number;
-  options: number[];
-} {
-  const count = randomInt(3, 14);
-  const set = new Set<number>([count]);
-  while (set.size < 4) {
-    const candidate = count + randomInt(-3, 3);
-    if (candidate >= 1 && candidate <= 16) {
-      set.add(candidate);
-    }
-  }
-  const options = Array.from(set).sort(() => Math.random() - 0.5);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    count,
-    options,
-  };
-}
-
-function createMakeTenQuestion(): {
-  id: string;
-  target: number;
-  given: number;
-  answer: number;
-  options: number[];
-} {
-  const target = 10;
-  const given = randomInt(1, 9);
-  const answer = target - given;
-  const set = new Set<number>([answer]);
-  while (set.size < 4) {
-    const candidate = randomInt(1, 9);
-    set.add(candidate);
-  }
-  const options = Array.from(set).sort(() => Math.random() - 0.5);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    target,
-    given,
-    answer,
-    options,
-  };
-}
-
-function createSkipCountQuestion(): {
-  id: string;
-  sequence: number[];
-  answer: number;
-  step: number;
-  options: number[];
-} {
-  const step = [2, 3, 4, 5, 10][randomInt(0, 4)];
-  const startMult = randomInt(1, 5);
-  const start = step * startMult;
-  const sequence = [start, start + step, start + step * 2];
-  const answer = start + step * 3;
-  const set = new Set<number>([answer]);
-  while (set.size < 4) {
-    const offset = randomInt(-2, 2) * (Math.random() < 0.5 ? 1 : step);
-    const candidate = answer + offset;
-    if (candidate > 0 && candidate !== answer) set.add(candidate);
-  }
-  const options = Array.from(set).sort(() => Math.random() - 0.5);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    sequence,
-    answer,
-    step,
-    options,
-  };
-}
-
-function createEvenOddQuestion(): {
-  id: string;
-  num: number;
-  isEven: boolean;
-} {
-  const num = randomInt(2, 99);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    num,
-    isEven: num % 2 === 0,
-  };
-}
-
-const SHAPE_LIST = [
-  { name: 'Triangle', sides: 3, color: '#f59e0b' },
-  { name: 'Square', sides: 4, color: '#3b82f6' },
-  { name: 'Pentagon', sides: 5, color: '#ec4899' },
-  { name: 'Hexagon', sides: 6, color: '#10b981' },
-  { name: 'Heptagon', sides: 7, color: '#8b5cf6' },
-  { name: 'Octagon', sides: 8, color: '#ef4444' },
-];
-
-function createShapeSidesQuestion(): {
-  id: string;
-  name: string;
-  sides: number;
-  color: string;
-  options: number[];
-} {
-  const picked = SHAPE_LIST[randomInt(0, SHAPE_LIST.length - 1)];
-  const set = new Set<number>([picked.sides]);
-  while (set.size < 4) {
-    set.add(randomInt(3, 8));
-  }
-  const options = Array.from(set).sort((a, b) => a - b);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    ...picked,
-    options,
-  };
-}
-
 function getPolygonPoints(sides: number, cx = 50, cy = 50, r = 38): string {
   return Array.from({ length: sides })
     .map((_, i) => {
@@ -265,58 +92,6 @@ function getPolygonPoints(sides: number, cx = 50, cy = 50, r = 38): string {
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(' ');
-}
-
-function createDoubleItQuestion(): {
-  id: string;
-  input: number;
-  answer: number;
-  options: number[];
-} {
-  const input = randomInt(2, 20);
-  const answer = input * 2;
-  const set = new Set<number>([answer]);
-  while (set.size < 4) {
-    const candidate = answer + randomInt(-4, 4);
-    if (candidate > 0) set.add(candidate);
-  }
-  const options = Array.from(set).sort(() => Math.random() - 0.5);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    input,
-    answer,
-    options,
-  };
-}
-
-function formatClock(hour: number, minute: number): string {
-  return `${hour}:${minute === 0 ? '00' : '30'}`;
-}
-
-function createClockTimeQuestion(): {
-  id: string;
-  hour: number;
-  minute: 0 | 30;
-  label: string;
-  options: string[];
-} {
-  const hour = randomInt(1, 12);
-  const minute: 0 | 30 = Math.random() < 0.5 ? 0 : 30;
-  const label = formatClock(hour, minute);
-  const set = new Set<string>([label]);
-  while (set.size < 4) {
-    const h = randomInt(1, 12);
-    const m: 0 | 30 = Math.random() < 0.5 ? 0 : 30;
-    set.add(formatClock(h, m));
-  }
-  const options = Array.from(set).sort(() => Math.random() - 0.5);
-  return {
-    id: `${Date.now()}-${Math.random()}`,
-    hour,
-    minute,
-    label,
-    options,
-  };
 }
 
 const GAME_TITLES: Record<Exclude<GalleryGameId, TwoPlayerGameId>, string> = {
@@ -334,47 +109,153 @@ const GAME_TITLES: Record<Exclude<GalleryGameId, TwoPlayerGameId>, string> = {
   clock_time: 'Tell the Time',
 };
 
+interface TaskBaseline {
+  correct: number;
+  points: number;
+  challenges: number;
+}
+
 export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
   gameId,
   muted,
   onToggleMute,
   musicEnabled,
   onToggleMusic,
+  onStartPlay,
   onBackToGallery,
 }) => {
   const [showCountdown, setShowCountdown] = useState(true);
   const [score, setScore] = useState(0);
+  const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
+  const [challengesCompleted, setChallengesCompleted] = useState(0);
+
+  const [taskIdx, setTaskIdx] = useState(0);
+  const [taskBaseline, setTaskBaseline] = useState<TaskBaseline>({
+    correct: 0,
+    points: 0,
+    challenges: 0,
+  });
+  const [taskBanner, setTaskBanner] = useState<string | null>(null);
+  const [levelUpBanner, setLevelUpBanner] = useState<string | null>(null);
+
+  const [activeChallenge, setActiveChallenge] = useState<SoloChallenge | null>(null);
+  const [challengeTimeLeft, setChallengeTimeLeft] = useState<number>(0);
+
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [questionLocked, setQuestionLocked] = useState(false);
   const [cheerPopup, setCheerPopup] = useState<CheerPopup | null>(null);
   const [milestoneConfetti, setMilestoneConfetti] = useState(false);
 
-  const [missingQ, setMissingQ] = useState(() => createMissingNumberQuestion());
-  const [tfItem, setTfItem] = useState(() => createTrueFalseItem());
-  const [sprintQ, setSprintQ] = useState(() =>
-    generateMathQuestion('explorer', ['+', '-', '×'])
+  const [missingQ, setMissingQ] = useState<MissingNumberItem>(() =>
+    createMissingNumberQuestion(1)
   );
+  const [tfItem, setTfItem] = useState<TrueFalseItem>(() => createTrueFalseItem(1));
+  const [sprintQ, setSprintQ] = useState<MathQuestion>(() =>
+    generateMathQuestion('starter', ['+', '-'])
+  );
+  const [sprintIsBonus, setSprintIsBonus] = useState(false);
   const [timeLeft, setTimeLeft] = useState(60);
   const [sprintFinished, setSprintFinished] = useState(false);
 
-  const [compareQ, setCompareQ] = useState(() => createCompareQuestion());
-  const [orderQ, setOrderQ] = useState(() => createNumberOrderQuestion());
+  const [compareQ, setCompareQ] = useState<CompareItem>(() => createCompareQuestion(1));
+  const [orderQ, setOrderQ] = useState<NumberOrderItem>(() =>
+    createNumberOrderQuestion(1)
+  );
   const [orderPicked, setOrderPicked] = useState<number[]>([]);
-  const [starsQ, setStarsQ] = useState(() => createCountStarsQuestion());
-  const [makeTenQ, setMakeTenQ] = useState(() => createMakeTenQuestion());
-  const [skipQ, setSkipQ] = useState(() => createSkipCountQuestion());
-  const [evenOddQ, setEvenOddQ] = useState(() => createEvenOddQuestion());
-  const [shapeQ, setShapeQ] = useState(() => createShapeSidesQuestion());
-  const [doubleQ, setDoubleQ] = useState(() => createDoubleItQuestion());
-  const [clockQ, setClockQ] = useState(() => createClockTimeQuestion());
+  const [starsQ, setStarsQ] = useState<CountStarsItem>(() => createCountStarsQuestion(1));
+  const [makeTenQ, setMakeTenQ] = useState<MakeTargetItem>(() =>
+    createMakeTenQuestion(1)
+  );
+  const [skipQ, setSkipQ] = useState<SkipCountItem>(() => createSkipCountQuestion(1));
+  const [evenOddQ, setEvenOddQ] = useState<EvenOddItem>(() => createEvenOddQuestion(1));
+  const [shapeQ, setShapeQ] = useState<ShapeSidesItem>(() =>
+    createShapeSidesQuestion(1)
+  );
+  const [doubleQ, setDoubleQ] = useState<DoubleItItem>(() => createDoubleItQuestion(1));
+  const [clockQ, setClockQ] = useState<ClockTimeItem>(() => createClockTimeQuestion(1));
 
   const popupTimerRef = useRef<number | null>(null);
   const confettiTimerRef = useRef<number | null>(null);
-  const lastTapRef = useRef<{ time: number; btn: HTMLButtonElement | null }>({
+  const advanceTimerRef = useRef<number | null>(null);
+  const bannerTimerRef = useRef<number | null>(null);
+
+  // Strict double-tap prevention refs
+  const questionAppearedAtRef = useRef<number>(0);
+  const lastTapRef = useRef<{
+    time: number;
+    slot: string | null;
+    questionId: string | null;
+  }>({
     time: 0,
-    btn: null,
+    slot: null,
+    questionId: null,
   });
-  const lastSolveMsRef = useRef<number>(0);
+
+  const levelInfo = useMemo(() => getSoloLevelInfo(correctCount), [correctCount]);
+  const activeTask = SOLO_TASK_SEQUENCE[taskIdx % SOLO_TASK_SEQUENCE.length];
+
+  const activeTaskProgress = useMemo(() => {
+    if (activeTask.kind === 'solve') {
+      return Math.min(activeTask.target, correctCount - taskBaseline.correct);
+    }
+    if (activeTask.kind === 'streak') {
+      return Math.min(activeTask.target, streak);
+    }
+    if (activeTask.kind === 'challenge') {
+      return Math.min(activeTask.target, challengesCompleted - taskBaseline.challenges);
+    }
+    return Math.min(activeTask.target, score - taskBaseline.points);
+  }, [activeTask, challengesCompleted, correctCount, score, streak, taskBaseline]);
+
+  const currentQuestionId = useMemo(() => {
+    if (activeChallenge) return activeChallenge.id;
+    switch (gameId) {
+      case 'missing_number':
+        return missingQ.id;
+      case 'true_false':
+        return tfItem.id;
+      case 'math_sprint':
+        return sprintQ.id;
+      case 'compare_numbers':
+        return compareQ.id;
+      case 'number_order':
+        return orderQ.id;
+      case 'count_stars':
+        return starsQ.id;
+      case 'make_ten':
+        return makeTenQ.id;
+      case 'skip_count':
+        return skipQ.id;
+      case 'even_odd':
+        return evenOddQ.id;
+      case 'shape_sides':
+        return shapeQ.id;
+      case 'double_it':
+        return doubleQ.id;
+      case 'clock_time':
+        return clockQ.id;
+    }
+  }, [
+    activeChallenge,
+    clockQ.id,
+    compareQ.id,
+    doubleQ.id,
+    evenOddQ.id,
+    gameId,
+    makeTenQ.id,
+    missingQ.id,
+    orderQ.id,
+    shapeQ.id,
+    skipQ.id,
+    sprintQ.id,
+    starsQ.id,
+    tfItem.id,
+  ]);
+
+  useEffect(() => {
+    questionAppearedAtRef.current = performance.now();
+  }, [currentQuestionId]);
 
   const clearEffectTimers = useCallback(() => {
     if (popupTimerRef.current !== null) {
@@ -385,35 +266,109 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
       window.clearTimeout(confettiTimerRef.current);
       confettiTimerRef.current = null;
     }
+    if (advanceTimerRef.current !== null) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
+    if (bannerTimerRef.current !== null) {
+      window.clearTimeout(bannerTimerRef.current);
+      bannerTimerRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
     return () => clearEffectTimers();
   }, [clearEffectTimers]);
 
+  const spawnNextRegularQuestion = useCallback(
+    (targetLevel: number, nextCorrectCount: number) => {
+      const nextInfo = getSoloLevelInfo(nextCorrectCount);
+      switch (gameId) {
+        case 'missing_number':
+          setMissingQ(createMissingNumberQuestion(targetLevel));
+          break;
+        case 'true_false':
+          setTfItem(createTrueFalseItem(targetLevel));
+          break;
+        case 'math_sprint': {
+          const ops =
+            targetLevel === 1
+              ? (['+', '-'] as const)
+              : targetLevel <= 3
+              ? (['+', '-', '×'] as const)
+              : (['+', '-', '×', '÷'] as const);
+          setSprintQ(generateMathQuestion(nextInfo.difficulty, [...ops]));
+          setSprintIsBonus(nextCorrectCount > 0 && (nextCorrectCount + 1) % 5 === 0);
+          break;
+        }
+        case 'compare_numbers':
+          setCompareQ(createCompareQuestion(targetLevel));
+          break;
+        case 'number_order':
+          setOrderQ(createNumberOrderQuestion(targetLevel));
+          setOrderPicked([]);
+          break;
+        case 'count_stars':
+          setStarsQ(createCountStarsQuestion(targetLevel));
+          break;
+        case 'make_ten':
+          setMakeTenQ(createMakeTenQuestion(targetLevel));
+          break;
+        case 'skip_count':
+          setSkipQ(createSkipCountQuestion(targetLevel));
+          break;
+        case 'even_odd':
+          setEvenOddQ(createEvenOddQuestion(targetLevel));
+          break;
+        case 'shape_sides':
+          setShapeQ(createShapeSidesQuestion(targetLevel));
+          break;
+        case 'double_it':
+          setDoubleQ(createDoubleItQuestion(targetLevel));
+          break;
+        case 'clock_time':
+          setClockQ(createClockTimeQuestion(targetLevel));
+          break;
+      }
+    },
+    [gameId]
+  );
+
   const resetGame = useCallback(() => {
     clearEffectTimers();
     setShowCountdown(true);
     setScore(0);
+    setCorrectCount(0);
     setStreak(0);
+    setChallengesCompleted(0);
+    setTaskIdx(0);
+    setTaskBaseline({ correct: 0, points: 0, challenges: 0 });
+    setTaskBanner(null);
+    setLevelUpBanner(null);
+    setActiveChallenge(null);
+    setChallengeTimeLeft(0);
     setFeedback(null);
+    setQuestionLocked(false);
     setCheerPopup(null);
     setMilestoneConfetti(false);
-    setMissingQ(createMissingNumberQuestion());
-    setTfItem(createTrueFalseItem());
-    setSprintQ(generateMathQuestion('explorer', ['+', '-', '×']));
+
+    setMissingQ(createMissingNumberQuestion(1));
+    setTfItem(createTrueFalseItem(1));
+    setSprintQ(generateMathQuestion('starter', ['+', '-']));
+    setSprintIsBonus(false);
     setTimeLeft(60);
     setSprintFinished(false);
-    setCompareQ(createCompareQuestion());
-    setOrderQ(createNumberOrderQuestion());
+    setCompareQ(createCompareQuestion(1));
+    setOrderQ(createNumberOrderQuestion(1));
     setOrderPicked([]);
-    setStarsQ(createCountStarsQuestion());
-    setMakeTenQ(createMakeTenQuestion());
-    setSkipQ(createSkipCountQuestion());
-    setEvenOddQ(createEvenOddQuestion());
-    setShapeQ(createShapeSidesQuestion());
-    setDoubleQ(createDoubleItQuestion());
-    setClockQ(createClockTimeQuestion());
+    setStarsQ(createCountStarsQuestion(1));
+    setMakeTenQ(createMakeTenQuestion(1));
+    setSkipQ(createSkipCountQuestion(1));
+    setEvenOddQ(createEvenOddQuestion(1));
+    setShapeQ(createShapeSidesQuestion(1));
+    setDoubleQ(createDoubleItQuestion(1));
+    setClockQ(createClockTimeQuestion(1));
+    lastTapRef.current = { time: 0, slot: null, questionId: null };
   }, [clearEffectTimers]);
 
   useEffect(() => {
@@ -433,6 +388,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
     return () => stopBackgroundMusic();
   }, []);
 
+  // 60s Sprint Timer
   useEffect(() => {
     if (gameId !== 'math_sprint' || sprintFinished || showCountdown) return;
     const timer = window.setInterval(() => {
@@ -449,78 +405,326 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
     return () => window.clearInterval(timer);
   }, [gameId, muted, showCountdown, sprintFinished]);
 
-  const triggerCheer = (nextStreak: number) => {
-    if (popupTimerRef.current !== null) window.clearTimeout(popupTimerRef.current);
-    const isStreakBlast = nextStreak >= 2;
-    const phrase = isStreakBlast
-      ? nextStreak >= 5
-        ? `Unstoppable! x${nextStreak}`
-        : `Keep going! x${nextStreak}`
-      : GOOD_JOB_PHRASES[Math.floor(Math.random() * GOOD_JOB_PHRASES.length)];
-
-    setCheerPopup({
-      id: Date.now(),
-      side: nextStreak % 2 === 0 ? 'p2' : 'p1',
-      text: phrase,
-      streak: nextStreak,
-      isStreakBlast,
-    });
-    popupTimerRef.current = window.setTimeout(() => {
-      setCheerPopup(null);
-    }, 950);
-
-    if (nextStreak > 0 && nextStreak % 5 === 0) {
-      if (confettiTimerRef.current !== null) window.clearTimeout(confettiTimerRef.current);
-      setMilestoneConfetti(true);
-      confettiTimerRef.current = window.setTimeout(() => {
-        setMilestoneConfetti(false);
-      }, 2400);
+  // Timed Lightning Challenge Countdown
+  useEffect(() => {
+    if (
+      !activeChallenge ||
+      activeChallenge.kind !== 'lightning' ||
+      questionLocked ||
+      showCountdown
+    ) {
+      return;
     }
-  };
 
-  const handleCorrect = (msg = 'Good job!') => {
-    lastSolveMsRef.current = performance.now();
-    const nextStreak = streak + 1;
-    playPullSound(true, muted);
-    if (nextStreak >= 2) {
-      playStreakBlastSound(nextStreak, muted);
-    }
-    setScore((s) => s + 1);
-    setStreak(nextStreak);
-    setFeedback({ ok: true, text: msg });
-    triggerCheer(nextStreak);
-  };
+    const timer = window.setInterval(() => {
+      setChallengeTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(timer);
+          playWrongSound(muted);
+          setQuestionLocked(true);
+          setFeedback({ ok: false, text: "Time's up! Back to next round!" });
+          advanceTimerRef.current = window.setTimeout(() => {
+            setActiveChallenge(null);
+            setFeedback(null);
+            setQuestionLocked(false);
+            spawnNextRegularQuestion(levelInfo.level, correctCount);
+          }, 800);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
 
-  const handleWrong = (msg = 'Try again!') => {
-    playWrongSound(muted);
-    setStreak(0);
-    setFeedback({ ok: false, text: msg });
-  };
+    return () => window.clearInterval(timer);
+  }, [
+    activeChallenge,
+    correctCount,
+    levelInfo.level,
+    muted,
+    questionLocked,
+    showCountdown,
+    spawnNextRegularQuestion,
+  ]);
 
+  const triggerConfetti = useCallback((durationMs = 2200) => {
+    if (confettiTimerRef.current !== null) window.clearTimeout(confettiTimerRef.current);
+    setMilestoneConfetti(true);
+    confettiTimerRef.current = window.setTimeout(() => {
+      setMilestoneConfetti(false);
+    }, durationMs);
+  }, []);
+
+  const triggerCheer = useCallback(
+    (nextStreak: number, customPhrase?: string) => {
+      if (popupTimerRef.current !== null) window.clearTimeout(popupTimerRef.current);
+      const isStreakBlast = nextStreak >= 2;
+      const phrase =
+        customPhrase ??
+        (isStreakBlast
+          ? nextStreak >= 5
+            ? `Unstoppable! x${nextStreak}`
+            : `Keep going! x${nextStreak}`
+          : GOOD_JOB_PHRASES[Math.floor(Math.random() * GOOD_JOB_PHRASES.length)]);
+
+      setCheerPopup({
+        id: Date.now(),
+        side: nextStreak % 2 === 0 ? 'p2' : 'p1',
+        text: phrase,
+        streak: nextStreak,
+        isStreakBlast,
+      });
+      popupTimerRef.current = window.setTimeout(() => {
+        setCheerPopup(null);
+      }, 950);
+
+      if (nextStreak > 0 && nextStreak % 5 === 0) {
+        triggerConfetti(2200);
+      }
+    },
+    [triggerConfetti]
+  );
+
+  const scheduleQuestionAdvance = useCallback(
+    (
+      nextCorrect: number,
+      nextChallengesCompleted: number,
+      wasChallenge: boolean
+    ) => {
+      const nextLvInfo = getSoloLevelInfo(nextCorrect);
+      const shouldSpawnChallenge =
+        gameId !== 'math_sprint' &&
+        !wasChallenge &&
+        nextCorrect > 0 &&
+        nextCorrect % 4 === 0;
+
+      const delayMs = gameId === 'math_sprint' ? 220 : 280;
+
+      if (advanceTimerRef.current !== null) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+      advanceTimerRef.current = window.setTimeout(() => {
+        setFeedback(null);
+        setQuestionLocked(false);
+
+        if (shouldSpawnChallenge) {
+          const nextChallenge = createSoloChallenge(
+            nextLvInfo.level,
+            nextChallengesCompleted
+          );
+          setActiveChallenge(nextChallenge);
+          setChallengeTimeLeft(nextChallenge.timeLimitSec ?? 0);
+        } else {
+          setActiveChallenge(null);
+          spawnNextRegularQuestion(nextLvInfo.level, nextCorrect);
+        }
+      }, delayMs);
+    },
+    [gameId, spawnNextRegularQuestion]
+  );
+
+  const registerSuccess = useCallback(
+    ({
+      msg = 'Good job!',
+      pointsEarned = 1,
+      wasChallenge = false,
+      advanceImmediately = true,
+    }: {
+      msg?: string;
+      pointsEarned?: number;
+      wasChallenge?: boolean;
+      advanceImmediately?: boolean;
+    }) => {
+      const nextStreak = streak + 1;
+      const nextCorrect = correctCount + 1;
+      const nextChallenges = challengesCompleted + (wasChallenge ? 1 : 0);
+
+      const prevLv = getSoloLevelInfo(correctCount);
+      const nextLv = getSoloLevelInfo(nextCorrect);
+      const leveledUp = nextLv.level > prevLv.level;
+
+      // Check active task completion
+      let taskBonus = 0;
+      const currentTask = SOLO_TASK_SEQUENCE[taskIdx % SOLO_TASK_SEQUENCE.length];
+      let completedTaskNow = false;
+
+      if (currentTask.kind === 'solve') {
+        completedTaskNow = nextCorrect - taskBaseline.correct >= currentTask.target;
+      } else if (currentTask.kind === 'streak') {
+        completedTaskNow = nextStreak >= currentTask.target;
+      } else if (currentTask.kind === 'challenge') {
+        completedTaskNow =
+          nextChallenges - taskBaseline.challenges >= currentTask.target;
+      } else if (currentTask.kind === 'points') {
+        completedTaskNow =
+          score + pointsEarned - taskBaseline.points >= currentTask.target;
+      }
+
+      if (completedTaskNow) {
+        taskBonus = currentTask.bonusPoints;
+      }
+
+      const totalAddedPoints = pointsEarned + taskBonus;
+      const nextScore = score + totalAddedPoints;
+
+      playPullSound(true, muted);
+      if (leveledUp || completedTaskNow || wasChallenge) {
+        playStreakBlastSound(Math.max(3, nextStreak), muted);
+        triggerConfetti(2400);
+      } else if (nextStreak >= 2) {
+        playStreakBlastSound(nextStreak, muted);
+      }
+
+      setScore(nextScore);
+      setCorrectCount(nextCorrect);
+      setStreak(nextStreak);
+      if (wasChallenge) {
+        setChallengesCompleted(nextChallenges);
+      }
+      setFeedback({ ok: true, text: msg });
+
+      if (completedTaskNow) {
+        setTaskBanner(`Task Done! +${taskBonus} Bonus Pts`);
+        setTaskIdx((i) => i + 1);
+        setTaskBaseline({
+          correct: nextCorrect,
+          points: nextScore,
+          challenges: nextChallenges,
+        });
+        if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+        bannerTimerRef.current = window.setTimeout(() => {
+          setTaskBanner(null);
+          setLevelUpBanner(null);
+        }, 2400);
+      }
+
+      if (leveledUp) {
+        setLevelUpBanner(`Level ${nextLv.level}: ${nextLv.title}!`);
+        if (bannerTimerRef.current !== null) window.clearTimeout(bannerTimerRef.current);
+        bannerTimerRef.current = window.setTimeout(() => {
+          setTaskBanner(null);
+          setLevelUpBanner(null);
+        }, 2500);
+      }
+
+      triggerCheer(
+        nextStreak,
+        leveledUp
+          ? `Level ${nextLv.level}!`
+          : wasChallenge
+          ? `+${pointsEarned} Bonus!`
+          : undefined
+      );
+
+      if (advanceImmediately) {
+        setQuestionLocked(true);
+        scheduleQuestionAdvance(nextCorrect, nextChallenges, wasChallenge);
+      }
+    },
+    [
+      challengesCompleted,
+      correctCount,
+      muted,
+      scheduleQuestionAdvance,
+      score,
+      streak,
+      taskBaseline.challenges,
+      taskBaseline.correct,
+      taskBaseline.points,
+      taskIdx,
+      triggerCheer,
+      triggerConfetti,
+    ]
+  );
+
+  const handleWrong = useCallback(
+    (msg = 'Try again!', advanceOnWrong = false) => {
+      playWrongSound(muted);
+      setStreak(0);
+      setFeedback({ ok: false, text: msg });
+
+      if (advanceOnWrong) {
+        setQuestionLocked(true);
+        if (advanceTimerRef.current !== null) {
+          window.clearTimeout(advanceTimerRef.current);
+        }
+        advanceTimerRef.current = window.setTimeout(() => {
+          setFeedback(null);
+          setQuestionLocked(false);
+          spawnNextRegularQuestion(levelInfo.level, correctCount);
+        }, 420);
+      }
+    },
+    [correctCount, levelInfo.level, muted, spawnNextRegularQuestion]
+  );
+
+  // Capture-phase tap guard inside <main>: prevents accidental double-tap from hitting current OR next question
   const handleMainClickCapture = (e: React.MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement | null;
     const btn = target?.closest('button');
     if (!btn) return;
 
+    // Allow Play Again / Skip Challenge control buttons immediately if marked
+    if (btn.dataset.bypassTapGuard === 'true') return;
+
+    if (questionLocked) {
+      e.stopPropagation();
+      e.preventDefault();
+      return;
+    }
+
     const now = performance.now();
+    const slot = btn.dataset.tapSlot ?? btn.textContent?.trim() ?? null;
+
+    // Never allow answering a brand-new question within 420ms of it appearing
+    if (now - questionAppearedAtRef.current < 420) {
+      e.stopPropagation();
+      e.preventDefault();
+      return;
+    }
+
+    // Never allow double-tapping the exact same button slot within 720ms (even after question swaps)
     if (
-      (now - lastTapRef.current.time < 350 && lastTapRef.current.btn === btn) ||
-      now - lastSolveMsRef.current < 280
+      slot !== null &&
+      lastTapRef.current.slot === slot &&
+      now - lastTapRef.current.time < 720
     ) {
       e.stopPropagation();
       e.preventDefault();
       return;
     }
 
-    lastTapRef.current = { time: now, btn };
+    // For sequential multi-tap puzzles (number_order) on the SAME question ID, allow faster taps across DIFFERENT slots;
+    // otherwise require 420ms between taps so a double-tap cannot carry over.
+    const isSameMultiStepQuestion =
+      gameId === 'number_order' &&
+      !activeChallenge &&
+      lastTapRef.current.questionId === currentQuestionId &&
+      lastTapRef.current.slot !== slot;
+
+    if (!isSameMultiStepQuestion && now - lastTapRef.current.time < 420) {
+      e.stopPropagation();
+      e.preventDefault();
+      return;
+    }
+
+    lastTapRef.current = { time: now, slot, questionId: currentQuestionId };
   };
 
+  const taskPct = Math.min(
+    100,
+    Math.round((activeTaskProgress / Math.max(1, activeTask.target)) * 100)
+  );
+
   return (
-    <div className="relative h-full w-full overflow-y-auto bg-[linear-gradient(135deg,#dbeafe_0%,#fef9c3_48%,#fce7f3_100%)] flex flex-col">
+    <div
+      onDoubleClick={(e) => e.preventDefault()}
+      className="relative h-full w-full overflow-y-auto bg-[linear-gradient(135deg,#dbeafe_0%,#fef9c3_48%,#fce7f3_100%)] flex flex-col select-none"
+    >
       {showCountdown && (
         <CountdownSplash
           gameId={gameId}
           muted={muted}
+          onBegin={onStartPlay}
           onComplete={() => setShowCountdown(false)}
           onBack={onBackToGallery}
           backLabel="All Games"
@@ -530,7 +734,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
       <CelebrationBurstOverlay popup={cheerPopup} />
 
       {/* Top Bar */}
-      <header className="relative z-20 flex items-center justify-between gap-3 px-4 py-3 md:px-6 md:py-3.5 compact-landscape:py-2 bg-white/90 backdrop-blur-sm border-b border-slate-200 shrink-0">
+      <header className="relative z-20 flex items-center justify-between gap-2 sm:gap-3 px-3 py-2.5 md:px-6 md:py-3.5 compact-landscape:py-1.5 bg-white/90 backdrop-blur-sm border-b border-slate-200 shrink-0">
         <motion.button
           type="button"
           whileHover={{ scale: 1.03 }}
@@ -539,9 +743,9 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             playBackSound(muted);
             onBackToGallery();
           }}
-          className="inline-flex items-center gap-2 px-4 py-2 md:px-5 md:py-2.5 rounded-2xl border-2 border-amber-500 border-b-[5px] border-b-amber-600 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 font-display text-sm sm:text-base md:text-lg font-extrabold text-amber-950 shadow-sm active:translate-y-0.5 cursor-pointer whitespace-nowrap transition-all"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 md:px-5 md:py-2.5 rounded-2xl border-2 border-amber-500 border-b-[5px] border-b-amber-600 bg-gradient-to-b from-amber-300 to-amber-400 hover:from-amber-400 hover:to-amber-500 font-display text-xs sm:text-base md:text-lg font-extrabold text-amber-950 shadow-sm active:translate-y-0.5 cursor-pointer whitespace-nowrap transition-all"
         >
-          <ArrowLeft className="w-5 h-5 md:w-6 md:h-6 stroke-[2.75]" />
+          <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 stroke-[2.75]" />
           <span>All Games</span>
         </motion.button>
 
@@ -549,15 +753,15 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
           <img
             src="/logo.png"
             alt="Kids Math Games"
-            className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 compact-landscape:w-9 compact-landscape:h-9 shrink-0"
+            className="w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14 compact-landscape:w-8 compact-landscape:h-8 shrink-0"
           />
-          <h1 className="font-display text-lg sm:text-xl md:text-2xl lg:text-3xl font-extrabold text-slate-900 truncate">
+          <h1 className="font-display text-base sm:text-xl md:text-2xl lg:text-3xl font-extrabold text-slate-900 truncate">
             {GAME_TITLES[gameId]}
           </h1>
         </div>
 
-        <div className="flex items-center gap-2.5 md:gap-4 text-xs sm:text-sm md:text-base lg:text-lg font-semibold text-slate-700 tabular-nums whitespace-nowrap">
-          <span className="text-blue-700 font-bold">Score {score}</span>
+        <div className="flex items-center gap-2 md:gap-3.5 text-xs sm:text-sm md:text-base lg:text-lg font-semibold text-slate-700 tabular-nums whitespace-nowrap">
+          <span className="text-blue-700 font-extrabold">Pts {score}</span>
           <span className="text-slate-300" aria-hidden="true">·</span>
           {gameId === 'math_sprint' ? (
             <span className={timeLeft <= 10 ? 'text-rose-600 font-bold' : 'text-violet-700 font-bold'}>
@@ -599,25 +803,215 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
       {/* Active Mini-Game Card */}
       <main
         onClickCapture={handleMainClickCapture}
-        className="relative z-10 flex-1 flex items-center justify-center p-3 sm:p-5 md:p-8 compact-landscape:p-2.5"
+        className="relative z-10 flex-1 flex items-center justify-center p-2.5 sm:p-4 md:p-6 compact-landscape:p-2"
       >
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md md:max-w-2xl lg:max-w-3xl compact-landscape:max-w-lg rounded-3xl bg-white/95 backdrop-blur-sm border-2 border-white shadow-xl p-5 sm:p-7 md:p-9 lg:p-10 compact-landscape:p-4 flex flex-col gap-4 md:gap-6 compact-landscape:gap-2.5 text-center"
+          className="w-full max-w-md md:max-w-2xl lg:max-w-3xl compact-landscape:max-w-xl rounded-3xl bg-white/95 backdrop-blur-sm border-2 border-white shadow-xl p-4 sm:p-6 md:p-8 compact-landscape:p-3 flex flex-col gap-3 md:gap-4 compact-landscape:gap-2 text-center"
         >
-          {gameId === 'missing_number' && (
+          {/* Progression Strip: Level, Active Task, and Milestone Trophies */}
+          {!(gameId === 'math_sprint' && sprintFinished) && (
+            <div className="flex flex-col gap-2 compact-landscape:gap-1 bg-slate-50/90 border border-slate-200/80 rounded-2xl px-3 py-2 md:px-4 md:py-2.5 compact-landscape:py-1.5 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                {/* Level Badge & Mini XP Bar */}
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px] md:text-xs font-extrabold ${levelInfo.badgeClass}`}
+                  >
+                    <Sparkles className="w-3 h-3 shrink-0" />
+                    Lv {levelInfo.level} · {levelInfo.title}
+                  </span>
+                  <div className="hidden sm:flex items-center gap-1.5 w-20 md:w-24">
+                    <div className="h-2 flex-1 rounded-full bg-slate-200 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-sky-500 to-indigo-500 transition-all duration-300"
+                        style={{ width: `${levelInfo.progressPct}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Milestone Badges */}
+                <div className="flex items-center gap-1 md:gap-1.5">
+                  {SOLO_MILESTONES.map((m) => {
+                    const unlocked = score >= m.points;
+                    return (
+                      <span
+                        key={m.points}
+                        title={`${m.label} Milestone (${m.points} pts)`}
+                        className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[10px] md:text-xs font-bold border transition-all ${
+                          unlocked
+                            ? 'bg-amber-100 border-amber-300 text-amber-900 shadow-2xs'
+                            : 'bg-white border-slate-200 text-slate-400'
+                        }`}
+                      >
+                        <Trophy
+                          className={`w-3 h-3 ${
+                            unlocked ? 'text-amber-500 fill-amber-400' : 'text-slate-300'
+                          }`}
+                        />
+                        {m.points}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Active Task Progress Bar */}
+              <div className="flex items-center justify-between gap-2.5 text-[11px] md:text-xs">
+                <div className="flex items-center gap-1.5 min-w-0 font-semibold text-slate-700">
+                  <Target className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                  <span className="font-bold text-slate-900 truncate">
+                    {activeTask.title}:
+                  </span>
+                  <span className="truncate text-slate-600">
+                    {activeTask.description}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="w-14 sm:w-20 h-2 rounded-full bg-slate-200 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300"
+                      style={{ width: `${taskPct}%` }}
+                    />
+                  </div>
+                  <span className="font-extrabold text-indigo-700 tabular-nums">
+                    {activeTaskProgress}/{activeTask.target}
+                  </span>
+                </div>
+              </div>
+
+              {/* Celebratory Banner for Task Done or Level Up */}
+              {(levelUpBanner || taskBanner) && (
+                <div className="flex flex-wrap items-center justify-center gap-2 pt-0.5">
+                  {levelUpBanner && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-xs font-extrabold shadow-xs">
+                      <Award className="w-3.5 h-3.5" />
+                      LEVEL UP! {levelUpBanner}
+                    </span>
+                  )}
+                  {taskBanner && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white text-xs font-extrabold shadow-xs">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {taskBanner}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* SURPRISE MID-GAME BONUS CHALLENGE */}
+          {activeChallenge && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
+              <div
+                className={`rounded-2xl text-white py-5 px-4 md:py-7 md:px-6 compact-landscape:py-3 shadow-md ${
+                  activeChallenge.kind === 'lightning'
+                    ? 'bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500'
+                    : activeChallenge.kind === 'boss'
+                    ? 'bg-gradient-to-br from-violet-700 via-purple-600 to-fuchsia-600'
+                    : activeChallenge.kind === 'odd_one_out'
+                    ? 'bg-gradient-to-br from-cyan-600 to-blue-600'
+                    : 'bg-gradient-to-br from-emerald-600 to-teal-600'
+                }`}
+              >
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs md:text-sm font-extrabold mb-2">
+                  <Zap className="w-3.5 h-3.5 fill-amber-200 text-amber-100" />
+                  <span>{activeChallenge.badgeText}</span>
+                </div>
+                <p className="text-xs md:text-base font-bold text-white/90 mb-1">
+                  {activeChallenge.title}
+                </p>
+                <div
+                  className={`font-display font-extrabold tabular-nums leading-tight ${
+                    activeChallenge.prompt.length > 26
+                      ? 'text-xl sm:text-2xl md:text-3xl'
+                      : 'text-3xl sm:text-4xl md:text-5xl'
+                  }`}
+                >
+                  {activeChallenge.prompt}
+                </div>
+
+                {activeChallenge.kind === 'lightning' &&
+                  activeChallenge.timeLimitSec && (
+                    <div className="mt-3 max-w-xs mx-auto">
+                      <div className="flex justify-between text-xs font-bold text-white/90 mb-1">
+                        <span>Speed Timer</span>
+                        <span>{challengeTimeLeft}s</span>
+                      </div>
+                      <div className="h-2.5 w-full rounded-full bg-black/25 overflow-hidden">
+                        <div
+                          className="h-full bg-yellow-300 transition-all duration-300"
+                          style={{
+                            width: `${Math.round(
+                              (challengeTimeLeft / activeChallenge.timeLimitSec) * 100
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+              </div>
+
+              <div className="h-6 md:h-7 flex items-center justify-center">
+                {feedback && (
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-sm md:text-base font-extrabold ${
+                      feedback.ok ? 'text-emerald-700' : 'text-rose-700'
+                    }`}
+                  >
+                    {feedback.ok ? (
+                      <CheckCircle2 className="w-4 h-4 md:w-5 md:h-5" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 md:w-5 md:h-5" />
+                    )}
+                    {feedback.text}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 md:gap-4">
+                {activeChallenge.options.map((opt, idx) => (
+                  <button
+                    key={`${activeChallenge.id}-${opt}`}
+                    type="button"
+                    data-tap-slot={`chl-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
+                    onClick={() => {
+                      if (opt === activeChallenge.answer) {
+                        registerSuccess({
+                          msg: `Challenge Cleared! +${activeChallenge.bonusPoints} Pts`,
+                          pointsEarned: activeChallenge.bonusPoints,
+                          wasChallenge: true,
+                        });
+                      } else {
+                        handleWrong(activeChallenge.hint, false);
+                      }
+                    }}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* REGULAR GAMES (WHEN NO CHALLENGE ACTIVE) */}
+          {!activeChallenge && gameId === 'missing_number' && (
+            <>
+              <div className="rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
                   Fill in the missing number
                 </p>
                 <div className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tabular-nums">
-                  {missingQ.a} {missingQ.operator} [ ? ] = {missingQ.result}
+                  {missingQ.equationDisplay}
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -635,15 +1029,17 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${missingQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (opt === missingQ.missing) {
-                        handleCorrect('Good job!');
-                        setMissingQ(createMissingNumberQuestion());
+                        registerSuccess({ msg: 'Good job!' });
                       } else {
                         handleWrong('Not quite, try again!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[100px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -652,18 +1048,18 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'true_false' && (
+          {!activeChallenge && gameId === 'true_false' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
                   Is this equation true or false?
                 </p>
                 <div className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tabular-nums">
-                  {tfItem.a} {tfItem.operator} {tfItem.b} = {tfItem.shownResult}
+                  {tfItem.expression}
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -679,23 +1075,33 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
               <div className="grid grid-cols-2 gap-3 md:gap-4 lg:gap-5">
                 <button
                   type="button"
+                  data-tap-slot="tf-true"
+                  disabled={questionLocked}
+                  onDoubleClick={(e) => e.preventDefault()}
                   onClick={() => {
-                    if (tfItem.isCorrect) handleCorrect('Awesome!');
-                    else handleWrong('Oops, that was false!');
-                    setTfItem(createTrueFalseItem());
+                    if (tfItem.isCorrect) {
+                      registerSuccess({ msg: 'Awesome!' });
+                    } else {
+                      handleWrong('Oops, that was false!', true);
+                    }
                   }}
-                  className="min-h-[60px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-emerald-400 border-b-4 md:border-b-[6px] border-b-emerald-600 bg-emerald-50 hover:bg-emerald-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-emerald-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[60px] md:min-h-[92px] lg:min-h-[108px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-emerald-400 border-b-4 md:border-b-[6px] border-b-emerald-600 bg-emerald-50 hover:bg-emerald-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-emerald-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   True
                 </button>
                 <button
                   type="button"
+                  data-tap-slot="tf-false"
+                  disabled={questionLocked}
+                  onDoubleClick={(e) => e.preventDefault()}
                   onClick={() => {
-                    if (!tfItem.isCorrect) handleCorrect('Awesome!');
-                    else handleWrong('Oops, that was true!');
-                    setTfItem(createTrueFalseItem());
+                    if (!tfItem.isCorrect) {
+                      registerSuccess({ msg: 'Awesome!' });
+                    } else {
+                      handleWrong('Oops, that was true!', true);
+                    }
                   }}
-                  className="min-h-[60px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-rose-400 border-b-4 md:border-b-[6px] border-b-rose-600 bg-rose-50 hover:bg-rose-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-rose-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[60px] md:min-h-[92px] lg:min-h-[108px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-rose-400 border-b-4 md:border-b-[6px] border-b-rose-600 bg-rose-50 hover:bg-rose-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-rose-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   False
                 </button>
@@ -703,18 +1109,31 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'math_sprint' && !sprintFinished && (
+          {!activeChallenge && gameId === 'math_sprint' && !sprintFinished && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
-                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
-                  Solve as many as you can!
+              <div
+                className={`rounded-2xl text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3 shadow-md ${
+                  sprintIsBonus
+                    ? 'bg-gradient-to-br from-amber-500 via-orange-500 to-rose-500'
+                    : 'bg-gradient-to-br from-violet-600 to-fuchsia-500'
+                }`}
+              >
+                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/95 mb-1.5 md:mb-2.5 flex items-center justify-center gap-1.5">
+                  {sprintIsBonus ? (
+                    <>
+                      <Zap className="w-4 h-4 fill-yellow-200 text-yellow-100" />
+                      <span>⚡ Bonus Question! +2 Pts &amp; +3s Time</span>
+                    </>
+                  ) : (
+                    <span>Solve as many as you can!</span>
+                  )}
                 </p>
                 <div className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tabular-nums">
                   {sprintQ.a} {sprintQ.operator} {sprintQ.b} = ?
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -732,15 +1151,26 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${sprintQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (opt === sprintQ.answer) {
-                        handleCorrect('Good job!');
-                        setSprintQ(generateMathQuestion('explorer', ['+', '-', '×']));
+                        if (sprintIsBonus) {
+                          setTimeLeft((t) => t + 3);
+                          registerSuccess({
+                            msg: '⚡ +2 Pts & +3s!',
+                            pointsEarned: 2,
+                            wasChallenge: true,
+                          });
+                        } else {
+                          registerSuccess({ msg: 'Good job!' });
+                        }
                       } else {
                         handleWrong('Try again!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[100px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -755,10 +1185,13 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                 Time&apos;s Up!
               </h2>
               <p className="text-slate-600 text-sm md:text-lg">
-                Awesome effort! You solved <span className="font-bold text-slate-900 tabular-nums">{score}</span> problems in 60 seconds!
+                Reached <span className="font-bold text-violet-700">Level {levelInfo.level} ({levelInfo.title})</span> with{' '}
+                <span className="font-bold text-slate-900 tabular-nums">{score} points</span> and{' '}
+                <span className="font-bold text-slate-900 tabular-nums">{correctCount}</span> solved!
               </p>
               <button
                 type="button"
+                data-bypass-tap-guard="true"
                 onClick={resetGame}
                 className="inline-flex items-center justify-center gap-2 py-3 px-5 md:py-4 md:px-8 rounded-xl md:rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-display text-base md:text-xl font-bold cursor-pointer"
               >
@@ -768,22 +1201,22 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </div>
           )}
 
-          {gameId === 'compare_numbers' && (
+          {!activeChallenge && gameId === 'compare_numbers' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
                   Pick the right sign
                 </p>
-                <div className="flex items-center justify-center gap-4 md:gap-6 font-display text-4xl md:text-6xl lg:text-7xl font-extrabold tabular-nums">
-                  <span>{compareQ.left}</span>
-                  <span className="inline-flex items-center justify-center w-12 h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-xl md:rounded-2xl bg-white text-sky-700">
+                <div className="flex flex-wrap items-center justify-center gap-3 md:gap-5 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tabular-nums">
+                  <span>{compareQ.leftLabel}</span>
+                  <span className="inline-flex items-center justify-center w-11 h-11 md:w-16 md:h-16 rounded-xl md:rounded-2xl bg-white text-sky-700">
                     ?
                   </span>
-                  <span>{compareQ.right}</span>
+                  <span>{compareQ.rightLabel}</span>
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -807,15 +1240,17 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={sym}
                     type="button"
+                    data-tap-slot={`cmp-${sym}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (sym === compareQ.answer) {
-                        handleCorrect('Great job!');
-                        setCompareQ(createCompareQuestion());
+                        registerSuccess({ msg: 'Great job!' });
                       } else {
-                        handleWrong('Check the numbers again!');
+                        handleWrong('Check both sides again!');
                       }
                     }}
-                    className={`min-h-[64px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[54px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${cls} flex flex-col items-center justify-center cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[64px] md:min-h-[92px] lg:min-h-[108px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${cls} flex flex-col items-center justify-center cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     <span className="font-display text-2xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-none">
                       {sym}
@@ -829,19 +1264,21 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'number_order' && (
+          {!activeChallenge && gameId === 'number_order' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3.5 shadow-md">
-                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
-                  Tap numbers from smallest to largest
+              <div className="rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3 shadow-md">
+                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/95 mb-2 md:mb-3">
+                  {orderQ.direction === 'asc'
+                    ? 'Tap numbers from SMALLEST to LARGEST'
+                    : '🔄 Reverse! Tap from LARGEST to SMALLEST'}
                 </p>
                 <div className="flex items-center justify-center gap-2 md:gap-3.5 min-h-[44px] md:min-h-[64px]">
-                  {orderQ.sorted.map((num, idx) => {
+                  {orderQ.targetOrder.map((num, idx) => {
                     const picked = orderPicked[idx];
                     return (
                       <div
                         key={num}
-                        className={`w-12 h-11 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-xl md:rounded-2xl border-2 flex items-center justify-center font-display text-xl md:text-3xl lg:text-4xl font-extrabold tabular-nums ${
+                        className={`w-12 h-11 md:w-16 md:h-16 lg:w-20 lg:h-20 rounded-xl md:rounded-2xl border-2 flex items-center justify-center font-display text-lg md:text-2xl lg:text-3xl font-extrabold tabular-nums ${
                           picked !== undefined
                             ? 'bg-white border-white text-pink-600'
                             : 'bg-pink-400/40 border-white/50 text-white/75'
@@ -854,7 +1291,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -874,25 +1311,30 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                     <button
                       key={`${orderQ.id}-${num}`}
                       type="button"
-                      disabled={alreadyPicked}
+                      data-tap-slot={`ord-${idx}`}
+                      disabled={alreadyPicked || questionLocked}
+                      onDoubleClick={(e) => e.preventDefault()}
                       onClick={() => {
-                        const expectedNext = orderQ.sorted[orderPicked.length];
+                        const expectedNext = orderQ.targetOrder[orderPicked.length];
                         if (num === expectedNext) {
                           const nextPicked = [...orderPicked, num];
-                          if (nextPicked.length === orderQ.sorted.length) {
-                            handleCorrect('Awesome order!');
-                            setOrderQ(createNumberOrderQuestion());
-                            setOrderPicked([]);
+                          if (nextPicked.length === orderQ.targetOrder.length) {
+                            setOrderPicked(nextPicked);
+                            registerSuccess({ msg: 'Awesome order!' });
                           } else {
                             playClickSound(muted);
                             setOrderPicked(nextPicked);
                             setFeedback({ ok: true, text: 'Keep going!' });
                           }
                         } else {
-                          handleWrong('Find the smallest left!');
+                          handleWrong(
+                            orderQ.direction === 'asc'
+                              ? 'Find the smallest left!'
+                              : 'Find the largest left!'
+                          );
                         }
                       }}
-                      className={`min-h-[58px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] font-display text-2xl md:text-3xl lg:text-4xl font-extrabold tabular-nums transition-all ${
+                      className={`min-h-[58px] md:min-h-[88px] lg:min-h-[100px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] font-display text-2xl md:text-3xl lg:text-4xl font-extrabold tabular-nums transition-all ${
                         alreadyPicked
                           ? 'bg-slate-100 border-slate-200 border-b-slate-200 text-slate-300 cursor-default'
                           : `${TILE_COLORS[idx % TILE_COLORS.length]} text-slate-900 cursor-pointer active:translate-y-0.5`
@@ -906,23 +1348,29 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'count_stars' && (
+          {!activeChallenge && gameId === 'count_stars' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-900 border border-indigo-700 py-5 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3.5 shadow-md">
-                <p className="text-xs md:text-base lg:text-lg font-semibold text-sky-300 mb-3 md:mb-4">
-                  How many stars do you see?
+              <div className="rounded-2xl bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-900 border border-indigo-700 py-5 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3 shadow-md">
+                <p className="text-xs md:text-base lg:text-lg font-semibold text-sky-200 mb-3 md:mb-4">
+                  {starsQ.targetColor === 'gold'
+                    ? 'How many GOLD stars do you see?'
+                    : 'How many stars do you see?'}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-2.5 md:gap-3.5 max-w-[260px] md:max-w-[420px] lg:max-w-[480px] mx-auto">
-                  {Array.from({ length: starsQ.count }).map((_, i) => (
+                <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 max-w-[280px] md:max-w-[440px] lg:max-w-[500px] mx-auto">
+                  {starsQ.stars.map((color, i) => (
                     <Star
                       key={i}
-                      className="w-7 h-7 md:w-10 md:h-10 lg:w-11 lg:h-11 compact-landscape:w-6 compact-landscape:h-6 text-amber-300 fill-amber-300 drop-shadow-xs"
+                      className={`w-6 h-6 md:w-9 md:h-9 lg:w-10 lg:h-10 compact-landscape:w-5 compact-landscape:h-5 drop-shadow-xs ${
+                        color === 'gold'
+                          ? 'text-amber-300 fill-amber-300'
+                          : 'text-sky-400 fill-sky-400 opacity-85'
+                      }`}
                     />
                   ))}
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -940,15 +1388,21 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${starsQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
-                      if (opt === starsQ.count) {
-                        handleCorrect('Great counting!');
-                        setStarsQ(createCountStarsQuestion());
+                      if (opt === starsQ.answer) {
+                        registerSuccess({ msg: 'Great counting!' });
                       } else {
-                        handleWrong('Count them one by one!');
+                        handleWrong(
+                          starsQ.targetColor === 'gold'
+                            ? 'Count ONLY the gold stars!'
+                            : 'Count them one by one!'
+                        );
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[100px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -957,18 +1411,18 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'make_ten' && (
+          {!activeChallenge && gameId === 'make_ten' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
-                  Which number makes 10?
+                  Which number makes {makeTenQ.target}?
                 </p>
                 <div className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tabular-nums">
                   {makeTenQ.given} + [ ? ] = {makeTenQ.target}
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -986,15 +1440,19 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${makeTenQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (opt === makeTenQ.answer) {
-                        handleCorrect(`${makeTenQ.given} + ${opt} = 10!`);
-                        setMakeTenQ(createMakeTenQuestion());
+                        registerSuccess({
+                          msg: `${makeTenQ.given} + ${opt} = ${makeTenQ.target}!`,
+                        });
                       } else {
                         handleWrong('Try another partner!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[100px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -1003,23 +1461,29 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'skip_count' && (
+          {!activeChallenge && gameId === 'skip_count' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
-                  Counting by {skipQ.step}s — what comes next?
+                  {skipQ.backward
+                    ? `Counting BACK by ${skipQ.step}s — fill the ?`
+                    : `Counting by ${skipQ.step}s — fill the ?`}
                 </p>
-                <div className="flex items-center justify-center gap-2 md:gap-3 font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tabular-nums">
-                  {skipQ.sequence.map((num, i) => (
-                    <span key={i} className="px-2.5 py-1 md:px-4 md:py-2 rounded-xl bg-white/20">
+                <div className="flex flex-wrap items-center justify-center gap-2 md:gap-3 font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tabular-nums">
+                  {skipQ.displaySequence.map((num, i) => (
+                    <span
+                      key={i}
+                      className={`px-2.5 py-1 md:px-4 md:py-2 rounded-xl ${
+                        num === '?' ? 'bg-white text-teal-700' : 'bg-white/20'
+                      }`}
+                    >
                       {num}
                     </span>
                   ))}
-                  <span className="px-3 py-1 md:px-4 md:py-2 rounded-xl bg-white text-teal-700">?</span>
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -1037,15 +1501,21 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${skipQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (opt === skipQ.answer) {
-                        handleCorrect('Awesome pattern!');
-                        setSkipQ(createSkipCountQuestion());
+                        registerSuccess({ msg: 'Awesome pattern!' });
                       } else {
-                        handleWrong(`Add ${skipQ.step} to the last number!`);
+                        handleWrong(
+                          skipQ.backward
+                            ? `Subtract ${skipQ.step} each step!`
+                            : `Add ${skipQ.step} each step!`
+                        );
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[100px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -1054,18 +1524,18 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'even_odd' && (
+          {!activeChallenge && gameId === 'even_odd' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-purple-600 to-pink-500 text-white py-6 px-4 md:py-8 md:px-6 lg:py-10 lg:px-8 compact-landscape:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-purple-600 to-pink-500 text-white py-6 px-4 md:py-8 md:px-6 lg:py-10 lg:px-8 compact-landscape:py-3 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-1.5 md:mb-2.5">
-                  Is this number Even or Odd?
+                  Is the result Even or Odd?
                 </p>
-                <div className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tabular-nums">
-                  {evenOddQ.num}
+                <div className="font-display text-4xl sm:text-5xl md:text-7xl lg:text-7xl font-extrabold tabular-nums">
+                  {evenOddQ.displayText}
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -1081,29 +1551,33 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
               <div className="grid grid-cols-2 gap-3 md:gap-4 lg:gap-5">
                 <button
                   type="button"
+                  data-tap-slot="eo-even"
+                  disabled={questionLocked}
+                  onDoubleClick={(e) => e.preventDefault()}
                   onClick={() => {
                     if (evenOddQ.isEven) {
-                      handleCorrect('Yes, it is Even!');
-                      setEvenOddQ(createEvenOddQuestion());
+                      registerSuccess({ msg: 'Yes, it is Even!' });
                     } else {
-                      handleWrong('Look at the last digit!');
+                      handleWrong('Look at the last digit!', true);
                     }
                   }}
-                  className="min-h-[64px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-blue-400 border-b-4 md:border-b-[6px] border-b-blue-600 bg-blue-50 hover:bg-blue-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[64px] md:min-h-[92px] lg:min-h-[108px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-blue-400 border-b-4 md:border-b-[6px] border-b-blue-600 bg-blue-50 hover:bg-blue-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-blue-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   Even
                 </button>
                 <button
                   type="button"
+                  data-tap-slot="eo-odd"
+                  disabled={questionLocked}
+                  onDoubleClick={(e) => e.preventDefault()}
                   onClick={() => {
                     if (!evenOddQ.isEven) {
-                      handleCorrect('Yes, it is Odd!');
-                      setEvenOddQ(createEvenOddQuestion());
+                      registerSuccess({ msg: 'Yes, it is Odd!' });
                     } else {
-                      handleWrong('Look at the last digit!');
+                      handleWrong('Look at the last digit!', true);
                     }
                   }}
-                  className="min-h-[64px] md:min-h-[96px] lg:min-h-[112px] compact-landscape:min-h-[52px] rounded-xl md:rounded-2xl border-2 border-pink-400 border-b-4 md:border-b-[6px] border-b-pink-600 bg-pink-50 hover:bg-pink-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-pink-800 cursor-pointer transition-all active:translate-y-0.5"
+                  className="min-h-[64px] md:min-h-[92px] lg:min-h-[108px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-pink-400 border-b-4 md:border-b-[6px] border-b-pink-600 bg-pink-50 hover:bg-pink-100 font-display text-xl md:text-3xl lg:text-4xl font-extrabold text-pink-800 cursor-pointer transition-all active:translate-y-0.5"
                 >
                   Odd
                 </button>
@@ -1111,14 +1585,14 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'shape_sides' && (
+          {!activeChallenge && gameId === 'shape_sides' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3 shadow-md flex flex-col items-center">
-                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
+              <div className="rounded-2xl bg-gradient-to-br from-fuchsia-600 to-purple-600 text-white py-4 px-4 md:py-6 md:px-6 lg:py-7 lg:px-8 compact-landscape:py-2.5 shadow-md flex flex-col items-center">
+                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2">
                   How many sides does this {shapeQ.name} have?
                 </p>
-                <div className="w-28 h-28 md:w-40 md:h-40 lg:w-48 lg:h-48 compact-landscape:w-24 compact-landscape:h-24 rounded-2xl bg-white/95 flex items-center justify-center shadow-inner">
-                  <svg viewBox="0 0 100 100" className="w-24 h-24 md:w-36 md:h-36 lg:w-44 lg:h-44 compact-landscape:w-20 compact-landscape:h-20" role="img" aria-label={shapeQ.name}>
+                <div className="w-24 h-24 md:w-36 md:h-36 lg:w-44 lg:h-44 compact-landscape:w-20 compact-landscape:h-20 rounded-2xl bg-white/95 flex items-center justify-center shadow-inner">
+                  <svg viewBox="0 0 100 100" className="w-20 h-20 md:w-32 md:h-32 lg:w-40 lg:h-40 compact-landscape:w-16 compact-landscape:h-16" role="img" aria-label={shapeQ.name}>
                     <polygon
                       points={getPolygonPoints(shapeQ.sides)}
                       fill={shapeQ.color}
@@ -1130,7 +1604,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -1148,15 +1622,17 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${shapeQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (opt === shapeQ.sides) {
-                        handleCorrect(`A ${shapeQ.name} has ${opt} sides!`);
-                        setShapeQ(createShapeSidesQuestion());
+                        registerSuccess({ msg: `A ${shapeQ.name} has ${opt} sides!` });
                       } else {
                         handleWrong('Count each straight edge!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[84px] lg:min-h-[96px] compact-landscape:min-h-[46px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -1165,20 +1641,22 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'double_it' && (
+          {!activeChallenge && gameId === 'double_it' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-red-500 to-rose-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3.5 shadow-md">
+              <div className="rounded-2xl bg-gradient-to-br from-red-500 to-rose-500 text-white py-5 px-4 md:py-7 md:px-6 lg:py-9 lg:px-8 compact-landscape:py-3 shadow-md">
                 <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
-                  Double the number!
+                  {doubleQ.promptLabel}
                 </p>
                 <div className="flex items-center justify-center gap-3 md:gap-5 font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tabular-nums">
-                  <span className="px-3 py-1 md:px-5 md:py-2 rounded-xl bg-white/20">{doubleQ.input}</span>
-                  <span>× 2 =</span>
+                  <span className="px-3 py-1 md:px-5 md:py-2 rounded-xl bg-white/20">
+                    {doubleQ.expression}
+                  </span>
+                  <span>=</span>
                   <span className="px-3 py-1 md:px-5 md:py-2 rounded-xl bg-white text-rose-600">?</span>
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -1196,15 +1674,17 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${doubleQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (opt === doubleQ.answer) {
-                        handleCorrect(`Double ${doubleQ.input} is ${opt}!`);
-                        setDoubleQ(createDoubleItQuestion());
+                        registerSuccess({ msg: `Nice! ${doubleQ.expression} = ${opt}` });
                       } else {
-                        handleWrong(`Try ${doubleQ.input} + ${doubleQ.input}!`);
+                        handleWrong('Think step by step!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[100px] compact-landscape:min-h-[48px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>
@@ -1213,13 +1693,13 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
             </>
           )}
 
-          {gameId === 'clock_time' && (
+          {!activeChallenge && gameId === 'clock_time' && (
             <>
-              <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white py-4 px-4 md:py-7 md:px-6 lg:py-8 lg:px-8 compact-landscape:py-3 shadow-md flex flex-col items-center">
-                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2 md:mb-3">
+              <div className="rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white py-4 px-4 md:py-6 md:px-6 lg:py-7 lg:px-8 compact-landscape:py-2.5 shadow-md flex flex-col items-center">
+                <p className="text-xs md:text-base lg:text-lg font-semibold text-white/90 mb-2">
                   What time does the clock show?
                 </p>
-                <div className="w-32 h-32 md:w-44 md:h-44 lg:w-52 lg:h-52 compact-landscape:w-28 compact-landscape:h-28 rounded-full bg-white border-4 border-blue-200 shadow-inner flex items-center justify-center">
+                <div className="w-28 h-28 md:w-40 md:h-40 lg:w-48 lg:h-48 compact-landscape:w-24 compact-landscape:h-24 rounded-full bg-white border-4 border-blue-200 shadow-inner flex items-center justify-center">
                   <svg viewBox="0 0 120 120" className="w-full h-full" role="img" aria-label="Analog clock">
                     <circle cx={60} cy={60} r={54} fill="#ffffff" />
                     {[12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((num, idx) => {
@@ -1255,8 +1735,8 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                     <line
                       x1={60}
                       y1={60}
-                      x2={60 + 34 * Math.cos((clockQ.minute === 0 ? 0 : Math.PI) - Math.PI / 2)}
-                      y2={60 + 34 * Math.sin((clockQ.minute === 0 ? 0 : Math.PI) - Math.PI / 2)}
+                      x2={60 + 34 * Math.cos((clockQ.minute * Math.PI) / 30 - Math.PI / 2)}
+                      y2={60 + 34 * Math.sin((clockQ.minute * Math.PI) / 30 - Math.PI / 2)}
                       stroke="#2563eb"
                       strokeWidth={3.5}
                       strokeLinecap="round"
@@ -1266,7 +1746,7 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                 </div>
               </div>
 
-              <div className="h-6 md:h-8 flex items-center justify-center">
+              <div className="h-6 md:h-7 flex items-center justify-center">
                 {feedback && (
                   <span
                     className={`inline-flex items-center gap-1.5 text-sm md:text-lg font-extrabold ${
@@ -1284,15 +1764,17 @@ export const BonusMathGames: React.FC<BonusMathGamesProps> = ({
                   <button
                     key={`${clockQ.id}-${opt}`}
                     type="button"
+                    data-tap-slot={`opt-${idx}`}
+                    disabled={questionLocked}
+                    onDoubleClick={(e) => e.preventDefault()}
                     onClick={() => {
                       if (opt === clockQ.label) {
-                        handleCorrect(`Great! It is ${opt}!`);
-                        setClockQ(createClockTimeQuestion());
+                        registerSuccess({ msg: `Great! It is ${opt}!` });
                       } else {
                         handleWrong('Check the short red hour hand!');
                       }
                     }}
-                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[88px] lg:min-h-[104px] compact-landscape:min-h-[50px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
+                    className={`min-h-[56px] sm:min-h-[64px] md:min-h-[84px] lg:min-h-[96px] compact-landscape:min-h-[46px] rounded-xl md:rounded-2xl border-2 border-b-4 md:border-b-[6px] ${TILE_COLORS[idx % TILE_COLORS.length]} font-display text-2xl md:text-3xl lg:text-4xl font-extrabold text-slate-900 tabular-nums cursor-pointer transition-all active:translate-y-0.5`}
                   >
                     {opt}
                   </button>

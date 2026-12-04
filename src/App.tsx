@@ -31,7 +31,9 @@ import {
 } from './utils/sound';
 
 import {
+  exitFullscreenAndUnlockOrientation,
   isMobilePortraitViewport,
+  isMobileViewport,
   tryLockLandscapeOrientation,
 } from './utils/orientation';
 
@@ -134,6 +136,7 @@ export default function App() {
   const [isMobilePortrait, setIsMobilePortrait] = useState<boolean>(
     isMobilePortraitViewport
   );
+  const [soloLandscapeActive, setSoloLandscapeActive] = useState<boolean>(false);
 
   const pullTimeoutRef = useRef<number | null>(null);
   const cheerTimeoutRef = useRef<number | null>(null);
@@ -143,6 +146,10 @@ export default function App() {
   const p2LastAnsweredIdRef = useRef<string | null>(null);
   const p1LastTapMsRef = useRef<number>(0);
   const p2LastTapMsRef = useRef<number>(0);
+  const p1LastTapSlotRef = useRef<number | null>(null);
+  const p2LastTapSlotRef = useRef<number | null>(null);
+  const p1QuestionShownMsRef = useRef<number>(0);
+  const p2QuestionShownMsRef = useRef<number>(0);
 
   const clearAllTimers = useCallback(() => {
     if (pullTimeoutRef.current !== null) {
@@ -294,7 +301,7 @@ export default function App() {
 
   const startNewRound = useCallback(() => {
     if (!isTwoPlayerGame(activeApp)) return;
-    if (isMobilePortraitViewport()) {
+    if (isMobileViewport()) {
       void tryLockLandscapeOrientation();
     }
     clearAllTimers();
@@ -319,6 +326,10 @@ export default function App() {
     p2LastAnsweredIdRef.current = null;
     p1LastTapMsRef.current = 0;
     p2LastTapMsRef.current = 0;
+    p1LastTapSlotRef.current = null;
+    p2LastTapSlotRef.current = null;
+    p1QuestionShownMsRef.current = 0;
+    p2QuestionShownMsRef.current = 0;
     setGameState('COUNTDOWN');
   }, [activeApp, clearAllTimers, difficulty, enabledOperators]);
 
@@ -358,24 +369,45 @@ export default function App() {
   );
 
   const handleAnswer = useCallback(
-    (side: 'p1' | 'p2', choice: number | string) => {
+    (
+      side: 'p1' | 'p2',
+      choice: number | string,
+      slotIndex?: number,
+      source: 'human' | 'bot' = 'human'
+    ) => {
       if (gameState !== 'PLAYING' || winner !== null) return;
       if (!isTwoPlayerGame(activeApp)) return;
 
       const isP1 = side === 'p1';
       const question = isP1 ? p1Question : p2Question;
       const isLocked = isP1 ? p1LockedWrong : p2LockedWrong;
-      if (isLocked) return;
+      const activeFeedback = isP1 ? p1Feedback : p2Feedback;
+      if (isLocked || activeFeedback !== null) return;
 
       const answeredIdRef = isP1 ? p1LastAnsweredIdRef : p2LastAnsweredIdRef;
       const lastTapMsRef = isP1 ? p1LastTapMsRef : p2LastTapMsRef;
+      const lastTapSlotRef = isP1 ? p1LastTapSlotRef : p2LastTapSlotRef;
+      const questionShownMsRef = isP1
+        ? p1QuestionShownMsRef
+        : p2QuestionShownMsRef;
       const now = performance.now();
 
-      // Prevent double-tap on the same question or rapid accidental multi-tap
+      // Prevent double-tap on the same question or spilling over to the next question
       if (answeredIdRef.current === question.id) return;
-      if (now - lastTapMsRef.current < 320) return;
+      if (source === 'human') {
+        if (now - questionShownMsRef.current < 440) return;
+        if (
+          slotIndex !== undefined &&
+          lastTapSlotRef.current === slotIndex &&
+          now - lastTapMsRef.current < 720
+        ) {
+          return;
+        }
+        if (now - lastTapMsRef.current < 460) return;
+        lastTapMsRef.current = now;
+        lastTapSlotRef.current = slotIndex ?? null;
+      }
 
-      lastTapMsRef.current = now;
       answeredIdRef.current = question.id;
 
       if (choice === question.answer) {
@@ -467,9 +499,11 @@ export default function App() {
         }
         timerRef.current = window.setTimeout(() => {
           if (isP1) {
+            p1QuestionShownMsRef.current = performance.now();
             setP1Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
             setP1Feedback(null);
           } else {
+            p2QuestionShownMsRef.current = performance.now();
             setP2Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
             setP2Feedback(null);
             setBotProgress(0);
@@ -566,10 +600,12 @@ export default function App() {
           if (isP1) {
             setP1LockedWrong(false);
             setP1Feedback(null);
+            p1QuestionShownMsRef.current = performance.now();
             setP1Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
           } else {
             setP2LockedWrong(false);
             setP2Feedback(null);
+            p2QuestionShownMsRef.current = performance.now();
             setP2Question(generateQuestionForGame(activeApp, difficulty, enabledOperators));
             setBotProgress(0);
           }
@@ -584,10 +620,12 @@ export default function App() {
       gameState,
       maxSteps,
       muted,
+      p1Feedback,
       p1LockedWrong,
       p1Question,
       p1RaceProgress,
       p1Streak,
+      p2Feedback,
       p2LockedWrong,
       p2Question,
       p2RaceProgress,
@@ -627,9 +665,9 @@ export default function App() {
           const wrongOption =
             p2Question.options.find((opt) => opt !== p2Question.answer) ??
             p2Question.answer;
-          handleAnswer('p2', wrongOption);
+          handleAnswer('p2', wrongOption, undefined, 'bot');
         } else {
-          handleAnswer('p2', p2Question.answer);
+          handleAnswer('p2', p2Question.answer, undefined, 'bot');
         }
       }
     }, 60);
@@ -680,11 +718,9 @@ export default function App() {
 
   const handleSelectGalleryGame = useCallback(
     (gameId: GalleryGameId) => {
-      if (isMobilePortraitViewport()) {
-        void tryLockLandscapeOrientation();
-      }
       playClickSound(muted);
       clearAllTimers();
+      setSoloLandscapeActive(false);
       setActiveApp(gameId);
       if (isTwoPlayerGame(gameId)) {
         setRopePosition(0);
@@ -704,13 +740,15 @@ export default function App() {
     playBackSound(muted);
     clearAllTimers();
     setCheerPopup(null);
+    setSoloLandscapeActive(false);
+    void exitFullscreenAndUnlockOrientation();
     setActiveApp('gallery');
   }, [clearAllTimers, muted]);
 
-  const wrapLandscape = (content: React.ReactNode) => (
+  const wrapLandscape = (content: React.ReactNode, allowLandscape: boolean) => (
     <div
       className={
-        isMobilePortrait
+        allowLandscape && isMobilePortrait
           ? 'forced-landscape'
           : 'w-full h-full overflow-hidden'
       }
@@ -728,7 +766,8 @@ export default function App() {
         onToggleMute={handleToggleMute}
         musicEnabled={musicEnabled}
         onToggleMusic={handleToggleMusic}
-      />
+      />,
+      false
     );
   }
 
@@ -740,8 +779,10 @@ export default function App() {
         onToggleMute={handleToggleMute}
         musicEnabled={musicEnabled}
         onToggleMusic={handleToggleMusic}
+        onStartPlay={() => setSoloLandscapeActive(true)}
         onBackToGallery={handleBackToGallery}
-      />
+      />,
+      soloLandscapeActive
     );
   }
 
@@ -759,7 +800,7 @@ export default function App() {
         lockedWrong={p1LockedWrong}
         feedback={p1Feedback}
         shortcutKeys={gameMode === 'bot' ? ['1', '2', '3', '4'] : ['Q', 'W', 'A', 'S']}
-        onAnswer={(choice) => handleAnswer('p1', choice)}
+        onAnswer={(choice, slotIdx) => handleAnswer('p1', choice, slotIdx, 'human')}
       />
 
       {/* Center Panel (60vw) — Animated 2-Player Arena */}
@@ -778,6 +819,7 @@ export default function App() {
             onToggleMusic={handleToggleMusic}
             onOpenMenu={() => {
               playClickSound(muted);
+              void exitFullscreenAndUnlockOrientation();
               setGameState('TITLE_MENU');
             }}
             onRestart={() => startNewRound()}
@@ -800,6 +842,7 @@ export default function App() {
             onToggleMusic={handleToggleMusic}
             onOpenMenu={() => {
               playClickSound(muted);
+              void exitFullscreenAndUnlockOrientation();
               setGameState('TITLE_MENU');
             }}
             onRestart={() => startNewRound()}
@@ -818,6 +861,7 @@ export default function App() {
             onPlayAgain={() => startNewRound()}
             onOpenMenu={() => {
               playClickSound(muted);
+              void exitFullscreenAndUnlockOrientation();
               setGameState('TITLE_MENU');
             }}
           />
@@ -838,16 +882,20 @@ export default function App() {
         shortcutKeys={['O', 'P', 'K', 'L']}
         isBot={gameMode === 'bot'}
         botProgress={botProgress}
-        onAnswer={(choice) => handleAnswer('p2', choice)}
+        onAnswer={(choice, slotIdx) => handleAnswer('p2', choice, slotIdx, 'human')}
       />
 
-      {/* Pre-game Intro + 3-2-1-GO Splash Screen */}
+      {/* Pre-game 3-2-1-GO Splash Screen */}
       {gameState === 'COUNTDOWN' && (
         <CountdownSplash
           gameId={activeApp}
           muted={muted}
+          autoStartCountdown
           onComplete={() => setGameState('PLAYING')}
-          onBack={() => setGameState('TITLE_MENU')}
+          onBack={() => {
+            void exitFullscreenAndUnlockOrientation();
+            setGameState('TITLE_MENU');
+          }}
           backLabel="Settings"
         />
       )}
@@ -883,6 +931,7 @@ export default function App() {
           onBackToGallery={handleBackToGallery}
         />
       )}
-    </main>
+    </main>,
+    gameState !== 'TITLE_MENU'
   );
 }

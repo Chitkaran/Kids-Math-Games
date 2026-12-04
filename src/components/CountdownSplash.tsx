@@ -4,7 +4,7 @@ import { ArrowLeft, Play, Star } from 'lucide-react';
 import { playBackSound, playClickSound, playCountdownBeep } from '../utils/sound';
 import { GAME_CATALOG, type GalleryGameId } from './GameCatalog';
 import {
-  isMobilePortraitViewport,
+  isMobileViewport,
   tryLockLandscapeOrientation,
 } from '../utils/orientation';
 
@@ -12,6 +12,8 @@ interface CountdownSplashProps {
   gameId: GalleryGameId;
   muted: boolean;
   onComplete: () => void;
+  onBegin?: () => void;
+  autoStartCountdown?: boolean;
   onBack?: () => void;
   backLabel?: string;
 }
@@ -52,10 +54,14 @@ export const CountdownSplash: React.FC<CountdownSplashProps> = ({
   gameId,
   muted,
   onComplete,
+  onBegin,
+  autoStartCountdown = false,
   onBack,
   backLabel = 'Back',
 }) => {
-  const [phase, setPhase] = useState<'intro' | 'counting'>('intro');
+  const [phase, setPhase] = useState<'intro' | 'counting'>(
+    autoStartCountdown ? 'counting' : 'intro'
+  );
   const [step, setStep] = useState<CountdownStep>(3);
 
   const onCompleteRef = useRef(onComplete);
@@ -100,10 +106,11 @@ export const CountdownSplash: React.FC<CountdownSplashProps> = ({
   }, [phase]);
 
   const handleBegin = () => {
-    if (isMobilePortraitViewport()) {
+    if (isMobileViewport()) {
       void tryLockLandscapeOrientation();
     }
     playClickSound(muted);
+    onBegin?.();
     setPhase('counting');
   };
 
@@ -180,7 +187,7 @@ export const CountdownSplash: React.FC<CountdownSplashProps> = ({
             className={`w-full inline-flex items-center justify-center gap-3 py-3.5 sm:py-4 md:py-5 compact-landscape:py-2.5 px-6 rounded-2xl bg-gradient-to-r ${game.accentGradient} border-b-[6px] border-black/25 text-white font-display text-xl sm:text-2xl md:text-3xl compact-landscape:text-lg font-extrabold shadow-lg cursor-pointer transition-all active:translate-y-0.5`}
           >
             <Play className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 fill-current" />
-            <span>Begin</span>
+            <span>Start Game</span>
           </motion.button>
         </motion.div>
       </div>

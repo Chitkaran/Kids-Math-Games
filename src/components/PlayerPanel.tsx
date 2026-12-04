@@ -22,7 +22,7 @@ interface PlayerPanelProps {
   shortcutKeys: string[];
   isBot?: boolean;
   botProgress?: number; // 0 to 100
-  onAnswer: (choice: number | string) => void;
+  onAnswer: (choice: number | string, slotIndex: number) => void;
 }
 
 const COLORFUL_OPTION_TILES = [
@@ -62,7 +62,8 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
   return (
     <aside
       aria-label={`${title} math controls`}
-      className={`flex flex-col justify-between h-full w-full ${panelBg} p-3 lg:p-5 compact-landscape:p-2 overflow-hidden`}
+      onDoubleClick={(e) => e.preventDefault()}
+      className={`flex flex-col justify-between h-full w-full ${panelBg} p-3 lg:p-5 compact-landscape:p-2 overflow-hidden select-none`}
     >
       {/* Top Player Header & Unboxed Stats */}
       <div className="flex items-center justify-between lg:flex-col lg:items-stretch gap-1 border-b border-slate-200/70 pb-1.5 lg:pb-3 compact-landscape:pb-1 shrink-0">
@@ -200,8 +201,9 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
               <button
                 key={`${question.id}-${option}`}
                 type="button"
-                disabled={disabled || lockedWrong || isBot}
-                onClick={() => onAnswer(option)}
+                disabled={disabled || lockedWrong || isBot || feedback !== null}
+                onDoubleClick={(e) => e.preventDefault()}
+                onClick={() => onAnswer(option, idx)}
                 className={`relative flex flex-col items-center justify-center min-h-[44px] sm:min-h-[56px] md:min-h-[80px] lg:min-h-[104px] compact-landscape:min-h-[42px] rounded-xl lg:rounded-2xl border-2 border-b-[5px] transition-all duration-100 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   isBlue ? 'focus-visible:outline-blue-600' : 'focus-visible:outline-orange-600'
                 } ${stateClasses}`}
