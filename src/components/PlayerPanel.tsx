@@ -63,7 +63,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
     <aside
       aria-label={`${title} math controls`}
       onDoubleClick={(e) => e.preventDefault()}
-      className={`flex flex-col justify-between h-full w-full ${panelBg} p-3 lg:p-5 compact-landscape:p-2 overflow-hidden select-none`}
+      className={`flex flex-col justify-between h-full w-full ${panelBg} p-2.5 sm:p-3 lg:p-5 compact-landscape:p-1.5 overflow-hidden select-none`}
     >
       {/* Top Player Header & Unboxed Stats */}
       <div className="flex items-center justify-between lg:flex-col lg:items-stretch gap-1 border-b border-slate-200/70 pb-1.5 lg:pb-3 compact-landscape:pb-1 shrink-0">
@@ -100,14 +100,14 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
       </div>
 
       {/* Question + Answers Body */}
-      <div className="flex-1 min-h-0 flex flex-col justify-center gap-2 lg:gap-4 compact-landscape:gap-1.5 my-1 compact-landscape:my-0.5">
+      <div className="flex-1 min-h-0 flex flex-col justify-center gap-1.5 sm:gap-2 lg:gap-4 compact-landscape:gap-1 my-0.5">
         {/* Vibrant Question Card */}
         <motion.div
           key={question.id}
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative rounded-xl lg:rounded-3xl border-2 ${questionCardGradient} text-white px-2 py-2.5 md:py-5 lg:px-4 lg:py-8 xl:py-10 compact-landscape:py-2 text-center shrink-0`}
+          className={`relative rounded-xl lg:rounded-3xl border-2 ${questionCardGradient} text-white px-2 py-2 md:py-5 lg:px-4 lg:py-8 xl:py-10 compact-landscape:py-1.5 text-center shrink-0`}
         >
           <p className="hidden lg:block text-sm font-bold text-white/90 mb-1.5">
             {isBot ? 'Bot is solving' : question.promptLabel ?? 'Solve to go!'}
@@ -181,7 +181,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
         <motion.div
           animate={lockedWrong ? { x: [-5, 5, -4, 4, 0] } : { x: 0 }}
           transition={{ duration: 0.25 }}
-          className="grid grid-cols-2 gap-1.5 sm:gap-2.5 lg:gap-3.5 md:flex-1 md:max-h-[340px] compact-landscape:flex-1 compact-landscape:max-h-none"
+          className="grid grid-cols-2 gap-1.5 sm:gap-2.5 lg:gap-3.5 flex-1 min-h-0 md:max-h-[340px] compact-landscape:max-h-none"
         >
           {question.options.map((option, idx) => {
             const isSelected = feedback?.selectedValue === option;
@@ -204,7 +204,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                 disabled={disabled || lockedWrong || isBot || feedback !== null}
                 onDoubleClick={(e) => e.preventDefault()}
                 onClick={() => onAnswer(option, idx)}
-                className={`relative flex flex-col items-center justify-center min-h-[44px] sm:min-h-[56px] md:min-h-[80px] lg:min-h-[104px] compact-landscape:min-h-[42px] rounded-xl lg:rounded-2xl border-2 border-b-[5px] transition-all duration-100 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                className={`relative flex flex-col items-center justify-center min-h-0 h-full md:min-h-[80px] lg:min-h-[104px] compact-landscape:min-h-0 rounded-xl lg:rounded-2xl border-2 border-b-[4px] lg:border-b-[5px] transition-all duration-100 cursor-pointer disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 ${
                   isBlue ? 'focus-visible:outline-blue-600' : 'focus-visible:outline-orange-600'
                 } ${stateClasses}`}
               >

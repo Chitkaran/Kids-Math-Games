@@ -11,21 +11,10 @@ export function isMobileViewport(): boolean {
 export async function tryLockLandscapeOrientation(): Promise<void> {
   if (typeof window === 'undefined') return;
   try {
-    const doc = document as Document & {
-      webkitFullscreenElement?: Element | null;
-    };
-    const docEl = document.documentElement as HTMLElement & {
-      webkitRequestFullscreen?: () => Promise<void>;
-    };
-
-    if (!document.fullscreenElement && !doc.webkitFullscreenElement) {
-      if (docEl.requestFullscreen) {
-        await docEl.requestFullscreen().catch(() => {});
-      } else if (docEl.webkitRequestFullscreen) {
-        await docEl.webkitRequestFullscreen().catch(() => {});
-      }
-    }
-
+    // Attempt native landscape lock silently (succeeds in installed PWA/standalone mode
+    // without triggering browser fullscreen "exit full screen" OS toast banners).
+    // On regular mobile browsers in portrait, the CSS .forced-landscape container covers
+    // 100% of the viewport seamlessly in landscape without OS popups.
     const orientation = screen.orientation as ScreenOrientation & {
       lock?: (orientation: string) => Promise<void>;
     };
@@ -33,8 +22,7 @@ export async function tryLockLandscapeOrientation(): Promise<void> {
       await orientation.lock('landscape').catch(() => {});
     }
   } catch {
-    // Some browsers (e.g. iOS Safari) or embedded iframes disallow orientation.lock;
-    // the CSS forced-landscape wrapper handles portrait mobile viewports automatically.
+    // Ignore unsupported orientation lock errors; CSS .forced-landscape handles it.
   }
 }
 

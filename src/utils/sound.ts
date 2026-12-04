@@ -23,6 +23,7 @@ interface MusicState {
   timerId: number | null;
   nextNoteTime: number;
   stepIndex: number;
+  tempoMultiplier: number;
 }
 
 const musicState: MusicState = {
@@ -31,6 +32,7 @@ const musicState: MusicState = {
   timerId: null,
   nextNoteTime: 0,
   stepIndex: 0,
+  tempoMultiplier: 1,
 };
 
 function getAudioContext(): AudioContext | null {
@@ -826,10 +828,12 @@ function scheduleMusicStep(
   dest: GainNode,
   time: number,
   step: number,
-  trackId: MusicTrackId
+  trackId: MusicTrackId,
+  tempoMultiplier: number
 ): void {
   const track = GAME_TRACKS[trackId];
-  const dur = 60 / track.bpm / 2;
+  const effectiveBpm = track.bpm * Math.max(0.75, Math.min(1.75, tempoMultiplier));
+  const dur = 60 / effectiveBpm / 2;
   const idx = step % track.melody.length;
   const leadFreq = track.melody[idx];
   const bassFreq = track.bass[idx];
@@ -857,6 +861,10 @@ function scheduleMusicStep(
   scheduleRhythm(ctx, dest, time, step, track.rhythm);
 }
 
+export function setMusicTempoMultiplier(multiplier: number): void {
+  musicState.tempoMultiplier = Math.max(0.8, Math.min(1.75, multiplier));
+}
+
 export function startBackgroundMusic(trackId: MusicTrackId, enabled: boolean): void {
   if (!enabled) {
     stopBackgroundMusic();
@@ -879,14 +887,12 @@ export function startBackgroundMusic(trackId: MusicTrackId, enabled: boolean): v
   musicState.isPlaying = true;
   musicState.trackId = trackId;
   musicState.stepIndex = 0;
+  musicState.tempoMultiplier = 1;
   musicState.nextNoteTime = ctx.currentTime + 0.05;
 
   dest.gain.cancelScheduledValues(ctx.currentTime);
   dest.gain.setValueAtTime(0.001, ctx.currentTime);
   dest.gain.linearRampToValueAtTime(0.24, ctx.currentTime + 0.14);
-
-  const track = GAME_TRACKS[trackId];
-  const stepSec = 60 / track.bpm / 2;
 
   musicState.timerId = window.setInterval(() => {
     if (!musicState.isPlaying || !audioCtx) return;
@@ -895,8 +901,19 @@ export function startBackgroundMusic(trackId: MusicTrackId, enabled: boolean): v
       return;
     }
 
+    const activeTrack = GAME_TRACKS[musicState.trackId];
+    const effectiveBpm = activeTrack.bpm * musicState.tempoMultiplier;
+    const stepSec = 60 / effectiveBpm / 2;
+
     while (musicState.nextNoteTime < audioCtx.currentTime + 0.16) {
-      scheduleMusicStep(audioCtx, dest, musicState.nextNoteTime, musicState.stepIndex, musicState.trackId);
+      scheduleMusicStep(
+        audioCtx,
+        dest,
+        musicState.nextNoteTime,
+        musicState.stepIndex,
+        musicState.trackId,
+        musicState.tempoMultiplier
+      );
       musicState.nextNoteTime += stepSec;
       musicState.stepIndex += 1;
     }
@@ -909,6 +926,7 @@ export function stopBackgroundMusic(immediate = false): void {
     musicState.timerId = null;
   }
   musicState.isPlaying = false;
+  musicState.tempoMultiplier = 1;
 
   if (audioCtx && musicMasterGain && !immediate) {
     const now = audioCtx.currentTime;
@@ -1160,4 +1178,28 @@ export function playVictoryFanfare(muted: boolean): void {
     osc.start(start);
     osc.stop(start + duration + 0.02);
   });
+}
+
+export function playHurryTickSound(muted: boolean, high = true): void {
+  if (muted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(high ? 980 : 760, now);
+  osc.frequency.exponentialRampToValueAtTime(high ? 1140 : 840, now + 0.045);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.11, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.085);
 }
